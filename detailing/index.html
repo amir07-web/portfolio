@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>BLACK GARAGE — Студия автодетейлинга</title>
+  <meta name="description" content="BLACK GARAGE: керамика, бронепленка, полировка и химчистка салона. Сделаем так, чтобы машина выглядела лучше новой.">
+
+  <!-- Google Fonts: Unbounded & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Three.js & GSAP via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-graphite: #121214;
+      --bg-surface: #18181b;
+      --glass-bg: rgba(20, 20, 24, 0.72);
+      --glass-bg-hover: rgba(26, 26, 32, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-border-hover: rgba(245, 158, 11, 0.55);
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-glow: rgba(245, 158, 11, 0.28);
+      --text-primary: #f4f4f5;
+      --text-secondary: #b4b4bd;
+      --text-muted: #7e7e88;
+      --font-display: 'Unbounded', sans-serif;
+      --font-body: 'Manrope', sans-serif;
+      --container-max: 1280px;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-graphite);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-graphite);
+      color: var(--text-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Tactile Noise Overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Architectural Grid Backdrop */
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    }
+
+    /* Layout Container: centered 1280px max-width */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 20px;
+      padding-right: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding-left: 36px;
+        padding-right: 36px;
+      }
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    .text-amber {
+      color: var(--amber);
+    }
+
+    .section-tag {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-tag::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background-color: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      display: inline-block;
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 18px 0;
+      transition: background-color 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease, padding 0.4s ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.scrolled {
+      padding: 12px 0;
+      background: rgba(18, 18, 20, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: var(--glass-border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.08);
+      display: grid;
+      place-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-mark::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: var(--amber);
+      transform: rotate(45deg);
+      box-shadow: 0 0 14px var(--amber);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--amber);
+    }
+
+    @media (min-width: 1024px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .header-cta {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bg-graphite);
+      background: var(--amber);
+      border: 1px solid var(--amber);
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-out-expo);
+      white-space: nowrap;
+    }
+
+    .header-cta:hover {
+      background: var(--amber-light);
+      box-shadow: 0 0 24px var(--amber-glow);
+      transform: translateY(-1px);
+    }
+
+    /* =========================================
+       1. HERO SECTION + 3D PARTICLE WAVE
+       ========================================= */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 118px 0 72px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--glass-border);
+      touch-action: pan-y;
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 75% 40%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(18, 18, 20, 0.72) 0%, rgba(18, 18, 20, 0.25) 45%, rgba(18, 18, 20, 0.94) 100%),
+        linear-gradient(90deg, rgba(18, 18, 20, 0.9) 0%, rgba(18, 18, 20, 0.5) 55%, rgba(18, 18, 20, 0.2) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 900px;
+    }
+
+    .hero-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      margin-bottom: 26px;
+    }
+
+    .swipe-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      font-size: 11px;
+      color: var(--text-secondary);
+      backdrop-filter: blur(8px);
+    }
+
+    .swipe-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulseAmber 2s infinite;
+    }
+
+    @keyframes pulseAmber {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.4); }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2rem, 5.2vw, 4.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 26px;
+      text-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-title .accent-line {
+      background: linear-gradient(95deg, #fde68a 0%, #f59e0b 45%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 1.45vw, 1.2rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 610px;
+      margin-bottom: 38px;
+      font-weight: 400;
+    }
+
+    .hero-desc strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px 34px;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #121214;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo);
+      box-shadow: 0 12px 32px -6px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.65s var(--ease-out-expo);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px -4px rgba(245, 158, 11, 0.65);
+    }
+
+    .btn-primary:hover::before {
+      left: 140%;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 19px 26px;
+      background: rgba(24, 24, 28, 0.65);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .hero-specs-strip {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-specs-strip {
+        grid-template-columns: repeat(3, auto);
+        justify-content: start;
+        gap: 44px;
+      }
+    }
+
+    .hero-spec-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .hero-spec-item strong {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* =========================================
+       SHARED SECTION & BENTO GRID
+       ========================================= */
+    .section {
+      padding: 84px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 1024px) {
+      .section {
+        padding: 112px 0;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    @media (min-width: 1024px) {
+      .section-head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 54px;
+      }
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.7rem, 3.2vw, 2.85rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .section-subtitle {
+      max-width: 420px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(12, 1fr);
+        gap: 24px;
+      }
+
+      .span-7 { grid-column: span 7; }
+      .span-5 { grid-column: span 5; }
+      .span-4 { grid-column: span 4; }
+      .span-6 { grid-column: span 6; }
+    }
+
+    /* Frosted Dark Glass Card */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(130%);
+      -webkit-backdrop-filter: blur(20px) saturate(130%);
+      border: 1px solid var(--glass-border);
+      padding: 28px;
+      overflow: hidden;
+      transition: transform 0.45s var(--ease-out-expo), border-color 0.4s ease, box-shadow 0.45s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .glass-card {
+        padding: 36px;
+      }
+    }
+
+    /* Corner Brackets */
+    .glass-card::before,
+    .glass-card::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      z-index: 4;
+      transition: border-color 0.35s ease;
+    }
+
+    .glass-card::before {
+      top: 0;
+      left: 0;
+      border-top: 2px solid rgba(245, 158, 11, 0.38);
+      border-left: 2px solid rgba(245, 158, 11, 0.38);
+    }
+
+    .glass-card::after {
+      bottom: 0;
+      right: 0;
+      border-bottom: 2px solid rgba(245, 158, 11, 0.38);
+      border-right: 2px solid rgba(245, 158, 11, 0.38);
+    }
+
+    .glass-card:hover {
+      border-color: var(--glass-border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.85), 0 0 36px -14px rgba(245, 158, 11, 0.25);
+    }
+
+    .glass-card:hover::before,
+    .glass-card:hover::after {
+      border-color: var(--amber);
+    }
+
+    /* =========================================
+       2. SERVICES BENTO CARDS WITH REAL PHOTOS
+       ========================================= */
+    .service-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+      cursor: pointer;
+      background-color: #16161a;
+    }
+
+    .service-bg-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .service-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.75) contrast(1.08);
+      transform: scale(1.01);
+      transition: transform 0.75s var(--ease-out-expo), filter 0.5s ease;
+    }
+
+    .service-card:hover .service-bg-img {
+      transform: scale(1.07);
+      filter: brightness(0.85) contrast(1.1);
+    }
+
+    /* Deep readable dark scrim over photos */
+    .service-bg-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(14, 14, 17, 0.72) 0%,
+        rgba(14, 14, 17, 0.78) 45%,
+        rgba(12, 12, 14, 0.96) 100%
+      );
+    }
+
+    .service-card-inner {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .service-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .service-badge {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber-light);
+      padding: 6px 12px;
+      background: rgba(18, 18, 20, 0.72);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .service-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(18, 18, 20, 0.68);
+      backdrop-filter: blur(8px);
+      color: var(--amber);
+    }
+
+    .service-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.2;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .service-desc {
+      font-size: 14.5px;
+      color: #d4d4dc;
+      line-height: 1.55;
+      margin-bottom: 22px;
+      max-width: 520px;
+    }
+
+    .service-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .service-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e4e4e7;
+      padding: 5px 11px;
+      background: rgba(18, 18, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+    }
+
+    .service-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      margin-top: auto;
+    }
+
+    .price-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .price-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1;
+    }
+
+    .service-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--amber-light);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .service-card:hover .service-action-btn {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--bg-graphite);
+    }
+
+    /* =========================================
+       3. GALLERY: BEFORE / AFTER SLIDERS
+       ========================================= */
+    .gallery-section {
+      border-top: 1px solid var(--glass-border);
+      background: rgba(16, 16, 19, 0.65);
+    }
+
+    .ba-card {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(22, 22, 26, 0.85);
+    }
+
+    .ba-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #0d0d0f;
+      --pos: 50%;
+      user-select: none;
+    }
+
+    .ba-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ba-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* "После" — deep crisp shine */
+    .ba-after img {
+      filter: contrast(1.1) saturate(1.12) brightness(0.98);
+    }
+
+    /* "До" — faded, hazy, dull, micro-scratched look */
+    .ba-before {
+      clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+      z-index: 2;
+    }
+
+    .ba-before img {
+      filter: brightness(0.68) contrast(0.75) saturate(0.35) sepia(0.16);
+    }
+
+    .ba-before::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          35deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 1px,
+          transparent 9px
+        ),
+        rgba(35, 32, 28, 0.25);
+      pointer-events: none;
+    }
+
+    .ba-badge {
+      position: absolute;
+      top: 14px;
+      z-index: 4;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      background: rgba(14, 14, 17, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .ba-badge-before { left: 14px; }
+    .ba-badge-after {
+      right: 14px;
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--amber-light);
+    }
+
+    .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos);
+      width: 2px;
+      background: var(--amber);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.9);
+      z-index: 5;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+
+    .ba-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #121214;
+      border: 2px solid var(--amber);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+      margin: 0;
+      touch-action: pan-y;
+    }
+
+    .ba-caption {
+      padding: 22px 24px 24px;
+      border-top: 1px solid var(--glass-border);
+      background: linear-gradient(180deg, rgba(20, 20, 24, 0.92) 0%, #141418 100%);
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ba-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .ba-text {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================
+       4. WHY US (LARGE NUMBERS BENTO)
+       ========================================= */
+    .stats-section {
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      background: linear-gradient(180deg, rgba(24, 24, 27, 0.4) 0%, rgba(18, 18, 20, 0.94) 100%);
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 245px;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.5rem, 5vw, 4.2rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      background: linear-gradient(125deg, #ffffff 20%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .stat-number.amber-solid {
+      background: linear-gradient(125deg, #fde68a 0%, #f59e0b 65%, #b45309 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .stat-label {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .stat-text {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .brands-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .brand-pill {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--amber-light);
+      padding: 6px 11px;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.07);
+      text-transform: uppercase;
+    }
+
+    /* =========================================
+       5. QUICK BOOKING BLOCK (WHATSAPP & TG)
+       ========================================= */
+    .booking-box {
+      position: relative;
+      background: linear-gradient(135deg, rgba(26, 26, 31, 0.9) 0%, rgba(16, 16, 19, 0.95) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      backdrop-filter: blur(24px);
+      padding: 32px 24px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .booking-box {
+        padding: 56px;
+      }
+    }
+
+    .booking-ambient {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 10% 90%, rgba(245, 158, 11, 0.08) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    .booking-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .booking-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 56px;
+      }
+    }
+
+    .booking-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.65rem, 3.2vw, 2.7rem);
+      line-height: 1.08;
+      text-transform: uppercase;
+      margin: 14px 0 18px;
+    }
+
+    .booking-desc {
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      max-width: 510px;
+      margin-bottom: 28px;
+    }
+
+    .studio-info-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (min-width: 640px) {
+      .studio-info-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .studio-info-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .studio-info-item strong {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .messenger-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .btn-messenger {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 26px;
+      text-decoration: none;
+      border: 1px solid var(--glass-border);
+      background: rgba(18, 18, 20, 0.85);
+      color: var(--text-primary);
+      transition: all 0.35s var(--ease-out-expo);
+      overflow: hidden;
+    }
+
+    .btn-messenger-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .messenger-icon-wrap {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+      transition: transform 0.35s var(--ease-out-expo);
+    }
+
+    .btn-whatsapp .messenger-icon-wrap {
+      background: rgba(34, 197, 94, 0.12);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-telegram .messenger-icon-wrap {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-whatsapp:hover {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.08);
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -14px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-telegram:hover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -14px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-messenger:hover .messenger-icon-wrap {
+      transform: scale(1.06);
+    }
+
+    .messenger-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+    }
+
+    .messenger-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .btn-calc-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 18px 24px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-calc-secondary:hover {
+      background: var(--amber);
+      color: var(--bg-graphite);
+      border-style: solid;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--glass-border);
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .footer-copy {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       INTERACTIVE COST CALCULATOR MODAL
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 10, 12, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 660px;
+      max-height: 92svh;
+      overflow-y: auto;
+      background: #16161a;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      padding: 28px 22px;
+      position: relative;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 50px -15px rgba(245, 158, 11, 0.25);
+    }
+
+    @media (min-width: 640px) {
+      .modal-panel {
+        padding: 36px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .modal-close:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .calc-group {
+      margin-bottom: 24px;
+    }
+
+    .calc-label {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .class-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .class-pills {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .pill-btn {
+      padding: 13px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .pill-btn.active {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--amber);
+      color: var(--amber-light);
+    }
+
+    .calc-services-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .calc-service-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      user-select: none;
+    }
+
+    .calc-service-item.selected {
+      background: rgba(245, 158, 11, 0.11);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .calc-service-item.just-picked {
+      box-shadow: 0 0 0 2px var(--amber);
+    }
+
+    .calc-service-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .calc-check {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--text-muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .calc-service-item.selected .calc-check {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .calc-service-item.selected .calc-check::after {
+      content: '';
+      width: 8px;
+      height: 5px;
+      border-left: 2px solid #121214;
+      border-bottom: 2px solid #121214;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    .calc-total-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @media (min-width: 560px) {
+      .calc-total-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .calc-total-price {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--amber);
+    }
+
+    .calc-send-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .calc-send-btn {
+      padding: 13px 18px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      border: 1px solid;
+      transition: all 0.25s ease;
+    }
+
+    .calc-send-wa {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+
+    .calc-send-wa:hover {
+      background: #4ade80;
+      color: #121214;
+    }
+
+    .calc-send-tg {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .calc-send-tg:hover {
+      background: #38bdf8;
+      color: #121214;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Noise & Architectural Grid -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <span class="brand-name">BLACK GARAGE</span>
+          <span class="brand-sub">Студия автодетейлинга</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#services">Услуги</a>
+        <a href="#gallery">До и после</a>
+        <a href="#why-us">О нас</a>
+        <a href="#booking">Запись</a>
+      </nav>
+
+      <button type="button" class="header-cta open-calc-trigger">Узнать цену</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =====================================
+         1. HERO SECTION + THREE.JS 3D WAVE
+         ===================================== -->
+    <section class="hero" id="hero-section">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-meta-bar hero-anim">
+            <span class="section-tag">Студия BLACK GARAGE</span>
+            <span class="swipe-hint">
+              <span class="swipe-dot"></span>
+              Свайп или курсор управляет волной
+            </span>
+          </div>
+
+          <h1 class="hero-title hero-anim">
+            ИДЕАЛЬНЫЙ БЛЕСК<br>
+            И <span class="accent-line">ЗАЩИТА</span> ВАШЕГО АВТО
+          </h1>
+
+          <p class="hero-desc hero-anim">
+            <strong>Керамика</strong>, <strong>бронепленка</strong> и глубокая <strong>химчистка</strong> салона.
+            Сделаем так, чтобы машина выглядела лучше, чем в день покупки в салоне — и оставалась такой надолго.
+          </p>
+
+          <div class="hero-actions hero-anim">
+            <button type="button" class="btn-primary open-calc-trigger">
+              <span>Рассчитать стоимость</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </button>
+
+            <a href="#services" class="btn-ghost">
+              <span>Смотреть услуги</span>
+            </a>
+          </div>
+
+          <div class="hero-specs-strip hero-anim">
+            <div class="hero-spec-item">
+              <span>Работаем со всеми кузовами</span>
+              <strong>Седаны, внедорожники, спорткары</strong>
+            </div>
+            <div class="hero-spec-item">
+              <span>Условия работы</span>
+              <strong>Чистый закрытый бокс</strong>
+            </div>
+            <div class="hero-spec-item">
+              <span>Быстрый ответ</span>
+              <strong>Расчет цены за 5 минут</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         2. УСЛУГИ (4 КАРТОЧКИ С ФОТО В BENTO GRID)
+         ===================================== -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-head reveal-head">
+          <div>
+            <span class="section-tag">Услуги и цены</span>
+            <h2 class="section-title" style="margin-top: 10px;">Что мы делаем</h2>
+          </div>
+          <p class="section-subtitle">
+            Нажмите на любую карточку — услуга сразу отметится в калькуляторе, чтобы вы увидели точную стоимость.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Керамика -->
+          <article class="glass-card service-card span-7 reveal-card" data-calc-service="ceramic">
+            <div class="service-bg-media" aria-hidden="true">
+              <img class="service-bg-img" src="https://images.unsplash.com/photo-1550565076-b2371ea1a324?auto=format&fit=crop&w=1200&q=80" alt="Капли воды на черном кузове автомобиля после керамики" loading="lazy">
+              <div class="service-bg-scrim"></div>
+            </div>
+
+            <div class="service-card-inner">
+              <div>
+                <div class="service-top">
+                  <span class="service-badge">Хит студии</span>
+                  <div class="service-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+                      <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 class="service-title">Керамическое покрытие</h3>
+                <p class="service-desc">
+                  Глубокий мокрый блеск и мощный гидрофоб. Вода и дорожная грязь скатываются сами, а краска не выгорает и не мутнеет после моек.
+                </p>
+
+                <div class="service-tags">
+                  <span class="service-tag">2–3 слоя защиты</span>
+                  <span class="service-tag">Антидождь в подарок</span>
+                  <span class="service-tag">Служит до 3 лет</span>
+                </div>
+              </div>
+
+              <div class="service-footer">
+                <div>
+                  <span class="price-label">Стоимость</span>
+                  <span class="price-value">от 35 000 ₽</span>
+                </div>
+                <button type="button" class="service-action-btn open-calc-preset" data-preset="ceramic" aria-label="Рассчитать керамику">
+                  <span>Рассчитать</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Бронепленка -->
+          <article class="glass-card service-card span-5 reveal-card" data-calc-service="ppf">
+            <div class="service-bg-media" aria-hidden="true">
+              <img class="service-bg-img" src="https://images.unsplash.com/photo-1618227146068-b1095276c982?auto=format&fit=crop&w=1200&q=80" alt="Темный матовый спорткар в бронепленке" loading="lazy">
+              <div class="service-bg-scrim"></div>
+            </div>
+
+            <div class="service-card-inner">
+              <div>
+                <div class="service-top">
+                  <span class="service-badge">Защита от сколов</span>
+                  <div class="service-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="3" y="3" width="18" height="18" rx="1"/>
+                      <path d="M3 15l6-6 4 4 8-8"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 class="service-title">Оклейка бронепленкой</h3>
+                <p class="service-desc">
+                  Прозрачный или матовый полиуретан с подворотом краев. Спасает капот, бампер и фары от камней, пескоструя и мелких притертостей.
+                </p>
+
+                <div class="service-tags">
+                  <span class="service-tag">SunTek и LLumar</span>
+                  <span class="service-tag">Толщина 200 мкм</span>
+                  <span class="service-tag">Не желтеет</span>
+                </div>
+              </div>
+
+              <div class="service-footer">
+                <div>
+                  <span class="price-label">Зоны риска или весь кузов</span>
+                  <span class="price-value">от 65 000 ₽</span>
+                </div>
+                <button type="button" class="service-action-btn open-calc-preset" data-preset="ppf" aria-label="Рассчитать бронепленку">
+                  <span>Рассчитать</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Химчистка -->
+          <article class="glass-card service-card span-5 reveal-card" data-calc-service="interior">
+            <div class="service-bg-media" aria-hidden="true">
+              <img class="service-bg-img" src="https://images.unsplash.com/photo-1540647768964-a5aa9a9e12bc?auto=format&fit=crop&w=1200&q=80" alt="Чистый кожаный салон автомобиля" loading="lazy">
+              <div class="service-bg-scrim"></div>
+            </div>
+
+            <div class="service-card-inner">
+              <div>
+                <div class="service-top">
+                  <span class="service-badge">Уход за салоном</span>
+                  <div class="service-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M12 3v3m0 12v3M3 12h3m12 0h3"/>
+                      <circle cx="12" cy="12" r="4"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 class="service-title">Детейлинг-химчистка</h3>
+                <p class="service-desc">
+                  Уберем пятна, пыль из всех стыков и любые запахи. Кожа снова станет мягкой и матовой, как с завода, без жирного блеска.
+                </p>
+
+                <div class="service-tags">
+                  <span class="service-tag">Koch-Chemie</span>
+                  <span class="service-tag">Питание кожи</span>
+                  <span class="service-tag">Озонация салона</span>
+                </div>
+              </div>
+
+              <div class="service-footer">
+                <div>
+                  <span class="price-label">Весь салон</span>
+                  <span class="price-value">от 18 000 ₽</span>
+                </div>
+                <button type="button" class="service-action-btn open-calc-preset" data-preset="interior" aria-label="Рассчитать химчистку">
+                  <span>Рассчитать</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Полировка -->
+          <article class="glass-card service-card span-7 reveal-card" data-calc-service="polish">
+            <div class="service-bg-media" aria-hidden="true">
+              <img class="service-bg-img" src="https://images.unsplash.com/photo-1567808291548-fc3ee04dbcf0?auto=format&fit=crop&w=1200&q=80" alt="Черный спорткар с идеальным глянцем в гараже" loading="lazy">
+              <div class="service-bg-scrim"></div>
+            </div>
+
+            <div class="service-card-inner">
+              <div>
+                <div class="service-top">
+                  <span class="service-badge">Глубокий блеск</span>
+                  <div class="service-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 class="service-title">Восстановительная полировка</h3>
+                <p class="service-desc">
+                  Аккуратно снимем «паутинку» после моек, голограммы и заметные царапины. Всегда проверяем толщину лака прибором, чтобы ничего лишнего не спилить.
+                </p>
+
+                <div class="service-tags">
+                  <span class="service-tag">Замер толщины ЛКП</span>
+                  <span class="service-tag">Полировка фар</span>
+                  <span class="service-tag">Без голограмм</span>
+                </div>
+              </div>
+
+              <div class="service-footer">
+                <div>
+                  <span class="price-label">Кузов и оптика</span>
+                  <span class="price-value">от 24 000 ₽</span>
+                </div>
+                <button type="button" class="service-action-btn open-calc-preset" data-preset="polish" aria-label="Рассчитать полировку">
+                  <span>Рассчитать</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         3. ГАЛЕРЕЯ «ДО / ПОСЛЕ»
+         ===================================== -->
+    <section class="section gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-head reveal-head">
+          <div>
+            <span class="section-tag">Примеры работ</span>
+            <h2 class="section-title" style="margin-top: 10px;">Галерея «До / После»</h2>
+          </div>
+          <p class="section-subtitle">
+            Потяните ползунок влево или вправо, чтобы сравнить состояние машины до заезда в бокс и после нашей работы.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Before/After 1 -->
+          <div class="glass-card ba-card span-4 reveal-gallery">
+            <div class="ba-viewport">
+              <div class="ba-layer ba-after">
+                <img src="https://images.unsplash.com/photo-1719467292463-9a9a3490d69e?auto=format&fit=crop&w=1000&q=80" alt="Спорткар после полировки и керамики" loading="lazy">
+              </div>
+              <div class="ba-layer ba-before">
+                <img src="https://images.unsplash.com/photo-1719467292463-9a9a3490d69e?auto=format&fit=crop&w=1000&q=80" alt="Тусклый кузов до полировки" loading="lazy">
+              </div>
+              <span class="ba-badge ba-badge-before">До</span>
+              <span class="ba-badge ba-badge-after">После</span>
+              <div class="ba-divider">
+                <div class="ba-handle" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M9 18l-6-6 6-6M15 6l6 6-6 6"/>
+                  </svg>
+                </div>
+              </div>
+              <input type="range" class="ba-range" min="5" max="95" value="48" aria-label="Сравнение до и после: полировка и керамика">
+            </div>
+            <div class="ba-caption">
+              <h3 class="ba-title">Полировка и керамика в 2 слоя</h3>
+              <p class="ba-text">Убрали тусклость и мелкую сетку царапин после зимних моек, вернули глубокий зеркальный цвет.</p>
+            </div>
+          </div>
+
+          <!-- Before/After 2 -->
+          <div class="glass-card ba-card span-4 reveal-gallery">
+            <div class="ba-viewport">
+              <div class="ba-layer ba-after">
+                <img src="https://images.unsplash.com/photo-1747842912168-1f9897570537?auto=format&fit=crop&w=1000&q=80" alt="Фара и крыло Porsche после оклейки пленкой" loading="lazy">
+              </div>
+              <div class="ba-layer ba-before">
+                <img src="https://images.unsplash.com/photo-1747842912168-1f9897570537?auto=format&fit=crop&w=1000&q=80" alt="Оптика и капот до оклейки и полировки" loading="lazy">
+              </div>
+              <span class="ba-badge ba-badge-before">До</span>
+              <span class="ba-badge ba-badge-after">После</span>
+              <div class="ba-divider">
+                <div class="ba-handle" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M9 18l-6-6 6-6M15 6l6 6-6 6"/>
+                  </svg>
+                </div>
+              </div>
+              <input type="range" class="ba-range" min="5" max="95" value="52" aria-label="Сравнение до и после: бронепленка и полировка оптики">
+            </div>
+            <div class="ba-caption">
+              <h3 class="ba-title">Полировка фар и бронепленка</h3>
+              <p class="ba-text">Сняли пескоструй с оптики и закатали переднюю часть в прозрачный полиуретан с подворотом.</p>
+            </div>
+          </div>
+
+          <!-- Before/After 3 -->
+          <div class="glass-card ba-card span-4 reveal-gallery">
+            <div class="ba-viewport">
+              <div class="ba-layer ba-after">
+                <img src="https://images.unsplash.com/photo-1611073818588-35e320351efe?auto=format&fit=crop&w=1000&q=80" alt="Чистый матовый кожаный салон после химчистки" loading="lazy">
+              </div>
+              <div class="ba-layer ba-before">
+                <img src="https://images.unsplash.com/photo-1611073818588-35e320351efe?auto=format&fit=crop&w=1000&q=80" alt="Загрязненный салон до химчистки" loading="lazy">
+              </div>
+              <span class="ba-badge ba-badge-before">До</span>
+              <span class="ba-badge ba-badge-after">После</span>
+              <div class="ba-divider">
+                <div class="ba-handle" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M9 18l-6-6 6-6M15 6l6 6-6 6"/>
+                  </svg>
+                </div>
+              </div>
+              <input type="range" class="ba-range" min="5" max="95" value="50" aria-label="Сравнение до и после: химчистка салона">
+            </div>
+            <div class="ba-caption">
+              <h3 class="ba-title">Химчистка кожи и пластика</h3>
+              <p class="ba-text">Убрали засаленность с руля и сидений, вычистили швы и обработали кожу защитным кремом.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         4. ПОЧЕМУ ВЫБИРАЮТ НАС (КРУПНЫЕ ЦИФРЫ)
+         ===================================== -->
+    <section class="section stats-section" id="why-us">
+      <div class="container">
+        <div class="section-head reveal-head">
+          <div>
+            <span class="section-tag">Наши принципы</span>
+            <h2 class="section-title" style="margin-top: 10px;">Почему выбирают нас</h2>
+          </div>
+          <p class="section-subtitle">
+            Отвечаем за результат репутацией — к нам приезжают по рекомендациям и возвращаются с новыми машинами.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="glass-card stat-card span-5 reveal-stat">
+            <div>
+              <span class="section-tag" style="margin-bottom: 16px;">Живой опыт</span>
+              <div class="stat-number">500+</div>
+              <div class="stat-label">500+ авто прошли через наш бокс</div>
+            </div>
+            <p class="stat-text">
+              От городских седанов до редких спорткаров. Никакой спешки и потока — каждую машину от начала до выдачи ведет один мастер.
+            </p>
+          </div>
+
+          <div class="glass-card stat-card span-7 reveal-stat">
+            <div>
+              <span class="section-tag" style="margin-bottom: 16px;">Отвечаем за работу</span>
+              <div class="stat-number amber-solid">3 ГОДА</div>
+              <div class="stat-label">Гарантия 3 года по договору</div>
+            </div>
+            <p class="stat-text">
+              Даем честную письменную гарантию: пленка не отойдет по краям и не пожелтеет, а керамика не смоется после десятой мойки.
+            </p>
+          </div>
+
+          <div class="glass-card stat-card span-7 reveal-stat">
+            <div>
+              <span class="section-tag" style="margin-bottom: 16px;">Без экономии на химии</span>
+              <div class="stat-number">100%</div>
+              <div class="stat-label">Материалы премиум-класса</div>
+            </div>
+            <p class="stat-text">
+              Используем только оригинальный полиуретан и проверенную автохимию. Никаких дешевых подделок и разбавленных составов.
+            </p>
+            <div class="brands-strip">
+              <span class="brand-pill">SunTek</span>
+              <span class="brand-pill">LLumar</span>
+              <span class="brand-pill">Gyeon</span>
+              <span class="brand-pill">Koch-Chemie</span>
+              <span class="brand-pill">Rupes</span>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card span-5 reveal-stat">
+            <div>
+              <span class="section-tag" style="margin-bottom: 16px;">Спокойствие владельца</span>
+              <div class="stat-number amber-solid">24/7</div>
+              <div class="stat-label">Закрытый охраняемый бокс</div>
+            </div>
+            <p class="stat-text">
+              Чистое сухое помещение без пыли, правильный свет, чтобы видеть каждую риску на лаке, и круглосуточная охрана с камерами.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         5. БЛОК БЫСТРОЙ ЗАПИСИ (WA + TG)
+         ===================================== -->
+    <section class="section" id="booking">
+      <div class="container">
+        <div class="booking-box reveal-booking">
+          <div class="booking-ambient" aria-hidden="true"></div>
+
+          <div class="booking-grid">
+            <div>
+              <span class="section-tag">Быстрая запись</span>
+              <h2 class="booking-title">
+                Запишитесь в бокс <span class="text-amber">за 1 минуту</span>
+              </h2>
+              <p class="booking-desc">
+                Напишите марку и год машины в WhatsApp или Telegram. Мастер быстро назовет точную цену, покажет живые примеры и подберет удобное время.
+              </p>
+
+              <div class="studio-info-row">
+                <div class="studio-info-item">
+                  <span>График работы</span>
+                  <strong>Ежедневно, 09:00 — 21:00</strong>
+                </div>
+                <div class="studio-info-item">
+                  <span>Где мы находимся</span>
+                  <strong>Закрытый паркинг в центре</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="messenger-stack">
+              <a href="https://wa.me/79990000000?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20BLACK%20GARAGE." target="_blank" rel="noopener noreferrer" class="btn-messenger btn-whatsapp">
+                <div class="btn-messenger-left">
+                  <div class="messenger-icon-wrap" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.906-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.328-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.313.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="messenger-title">Написать в WhatsApp</span>
+                    <span class="messenger-sub">Ответим и посчитаем за 5 минут</span>
+                  </div>
+                </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </a>
+
+              <a href="https://t.me/blackgarage_studio" target="_blank" rel="noopener noreferrer" class="btn-messenger btn-telegram">
+                <div class="btn-messenger-left">
+                  <div class="messenger-icon-wrap" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M21.944 4.186a1.5 1.5 0 0 0-1.6-.22L2.885 11.49a1.45 1.45 0 0 0 .083 2.716l4.41 1.493 1.745 5.394a1.1 1.1 0 0 0 1.883.412l2.495-2.665 4.464 3.285a1.5 1.5 0 0 0 2.368-.91l2.587-15.937a1.5 1.5 0 0 0-.976-1.692zM9.71 15.172l-.55 3.633-1.26-3.896 9.81-6.562-8 6.825z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="messenger-title">Написать в Telegram</span>
+                    <span class="messenger-sub">Покажем фото похожих машин и запишем</span>
+                  </div>
+                </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </a>
+
+              <button type="button" class="btn-calc-secondary open-calc-trigger">
+                <span>Рассчитать цену на калькуляторе</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <span class="brand-name">BLACK GARAGE</span>
+          <span class="brand-sub">Студия автодетейлинга</span>
+        </div>
+      </div>
+      <p class="footer-copy">© 2027 BLACK GARAGE. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <!-- =====================================
+       INTERACTIVE CALCULATOR MODAL
+       ===================================== -->
+  <div class="modal-backdrop" id="calc-modal" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="section-tag">Калькулятор BLACK GARAGE</span>
+          <h3 id="calc-modal-title" class="section-title" style="font-size: 22px; margin-top: 8px;">Рассчитать стоимость</h3>
+        </div>
+        <button type="button" class="modal-close" id="close-calc" aria-label="Закрыть калькулятор">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="calc-group">
+        <span class="calc-label">1. Выберите класс автомобиля</span>
+        <div class="class-pills">
+          <button type="button" class="pill-btn active" data-multiplier="1" data-classname="Седан / Купе">Седан / Купе</button>
+          <button type="button" class="pill-btn" data-multiplier="1.15" data-classname="Кроссовер">Кроссовер</button>
+          <button type="button" class="pill-btn" data-multiplier="1.3" data-classname="Внедорожник / Люкс">Внедорожник</button>
+        </div>
+      </div>
+
+      <div class="calc-group">
+        <span class="calc-label">2. Отметьте нужные услуги</span>
+        <div class="calc-services-list">
+          <div class="calc-service-item selected" data-key="ceramic" data-price="35000" data-title="Керамическое покрытие">
+            <div class="calc-service-left">
+              <div class="calc-check"></div>
+              <span>Керамическое покрытие</span>
+            </div>
+            <strong class="text-amber font-display" style="font-size: 13px;">от 35 000 ₽</strong>
+          </div>
+
+          <div class="calc-service-item" data-key="ppf" data-price="65000" data-title="Оклейка бронепленкой">
+            <div class="calc-service-left">
+              <div class="calc-check"></div>
+              <span>Оклейка бронепленкой</span>
+            </div>
+            <strong class="text-amber font-display" style="font-size: 13px;">от 65 000 ₽</strong>
+          </div>
+
+          <div class="calc-service-item" data-key="interior" data-price="18000" data-title="Детейлинг-химчистка">
+            <div class="calc-service-left">
+              <div class="calc-check"></div>
+              <span>Детейлинг-химчистка салона</span>
+            </div>
+            <strong class="text-amber font-display" style="font-size: 13px;">от 18 000 ₽</strong>
+          </div>
+
+          <div class="calc-service-item" data-key="polish" data-price="24000" data-title="Восстановительная полировка">
+            <div class="calc-service-left">
+              <div class="calc-check"></div>
+              <span>Восстановительная полировка</span>
+            </div>
+            <strong class="text-amber font-display" style="font-size: 13px;">от 24 000 ₽</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-total-bar">
+        <div>
+          <span class="price-label">Ориентировочная цена</span>
+          <div class="calc-total-price" id="calc-total-output">35 000 ₽</div>
+        </div>
+        <div class="calc-send-btns">
+          <a href="#" id="calc-wa-link" target="_blank" rel="noopener noreferrer" class="calc-send-btn calc-send-wa">В WhatsApp</a>
+          <a href="#" id="calc-tg-link" target="_blank" rel="noopener noreferrer" class="calc-send-btn calc-send-tg">В Telegram</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* =========================================
+         1. HEADER SCROLL STATE
+         ========================================= */
+      const header = document.getElementById('site-header');
+      const onScroll = () => {
+        if (window.scrollY > 36) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      /* =========================================
+         2. THREE.JS 3D AMBER PARTICLE WAVE
+         ========================================= */
+      function initThreeParticleWave() {
+        if (typeof THREE === 'undefined') return;
+        const canvas = document.getElementById('hero-canvas');
+        const heroSection = document.getElementById('hero-section');
+        if (!canvas || !heroSection) return;
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance'
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 200);
+        camera.position.set(0, 7.2, 19);
+        camera.lookAt(0, -0.5, 0);
+
+        const resizeRenderer = () => {
+          const width = heroSection.clientWidth;
+          const height = heroSection.clientHeight;
+          renderer.setSize(width, height, false);
+          camera.aspect = width / Math.max(height, 1);
+          camera.updateProjectionMatrix();
+        };
+        resizeRenderer();
+        window.addEventListener('resize', resizeRenderer);
+
+        const isMobile = window.innerWidth < 768;
+        const cols = isMobile ? 68 : 112;
+        const rows = isMobile ? 44 : 68;
+        const count = cols * rows;
+
+        const positions = new Float32Array(count * 3);
+        const scales = new Float32Array(count);
+        const seeds = new Float32Array(count);
+
+        const spanX = isMobile ? 28 : 42;
+        const spanZ = isMobile ? 20 : 28;
+
+        let idx = 0;
+        for (let ix = 0; ix < cols; ix++) {
+          for (let iz = 0; iz < rows; iz++) {
+            const u = ix / (cols - 1) - 0.5;
+            const v = iz / (rows - 1) - 0.5;
+
+            positions[idx * 3] = u * spanX;
+            positions[idx * 3 + 1] = 0;
+            positions[idx * 3 + 2] = v * spanZ;
+
+            scales[idx] = 0.65 + Math.random() * 0.85;
+            seeds[idx] = Math.random() * Math.PI * 2;
+            idx++;
+          }
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+        geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+
+        const uniforms = {
+          uTime: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+          uPointer: { value: new THREE.Vector2(0, 0) },
+          uSwipeVel: { value: new THREE.Vector2(0, 0) },
+          uRipplePower: { value: 0 }
+        };
+
+        const material = new THREE.ShaderMaterial({
+          uniforms,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `
+            uniform float uTime;
+            uniform float uPixelRatio;
+            uniform vec2 uPointer;
+            uniform vec2 uSwipeVel;
+            uniform float uRipplePower;
+
+            attribute float aScale;
+            attribute float aSeed;
+
+            varying float vElevation;
+            varying float vIntensity;
+
+            void main() {
+              vec3 pos = position;
+
+              float wave1 = sin(pos.x * 0.24 + uTime * 0.85) * cos(pos.z * 0.28 + uTime * 0.62) * 1.45;
+              float wave2 = sin((pos.x * 0.48 - pos.z * 0.36) + uTime * 1.25) * 0.55;
+              float wave3 = cos(pos.z * 0.65 - uTime * 0.9 + aSeed * 0.15) * 0.25;
+
+              vec2 pointerWorld = vec2(uPointer.x * 16.0, -uPointer.y * 10.0);
+              float distToPointer = length(pos.xz - pointerWorld);
+              float ripple = sin(distToPointer * 1.15 - uTime * 5.0) * exp(-distToPointer * 0.16) * (0.75 + uRipplePower * 2.2);
+
+              float swipeShift = (uSwipeVel.x * 0.35) * sin(pos.x * 0.3) + (uSwipeVel.y * 0.25) * cos(pos.z * 0.3);
+
+              float elevation = wave1 + wave2 + wave3 + ripple + swipeShift;
+              pos.y += elevation - 1.2;
+
+              vElevation = elevation;
+              vIntensity = clamp((elevation + 1.8) / 3.8, 0.0, 1.0);
+
+              vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+              gl_Position = projectionMatrix * mvPosition;
+
+              float size = (28.0 * aScale + vIntensity * 18.0) * uPixelRatio;
+              gl_PointSize = size * (1.0 / -mvPosition.z);
+            }
+          `,
+          fragmentShader: `
+            varying float vElevation;
+            varying float vIntensity;
+
+            void main() {
+              vec2 uv = gl_PointCoord - vec2(0.5);
+              float dist = length(uv);
+              if (dist > 0.5) discard;
+
+              float core = smoothstep(0.5, 0.0, dist);
+              float glow = pow(core, 2.1);
+
+              vec3 deepAmber = vec3(0.75, 0.32, 0.02);
+              vec3 moltenGold = vec3(0.96, 0.62, 0.04);
+              vec3 hotHighlight = vec3(1.0, 0.91, 0.62);
+
+              vec3 color = mix(deepAmber, moltenGold, vIntensity);
+              color = mix(color, hotHighlight, pow(vIntensity, 2.5) * core);
+
+              float alpha = glow * (0.35 + vIntensity * 0.65);
+              gl_FragColor = vec4(color, alpha);
+            }
+          `
+        });
+
+        const particleWave = new THREE.Points(geometry, material);
+        scene.add(particleWave);
+
+        const targetPointer = new THREE.Vector2(0, 0);
+        const currentPointer = new THREE.Vector2(0, 0);
+        const swipeVel = new THREE.Vector2(0, 0);
+        let lastX = null;
+        let lastY = null;
+        let ripplePower = 0;
+
+        const handleMove = (clientX, clientY) => {
+          const rect = heroSection.getBoundingClientRect();
+          const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+
+          targetPointer.set(nx, ny);
+
+          if (lastX !== null && lastY !== null) {
+            const dx = (clientX - lastX) * 0.045;
+            const dy = (clientY - lastY) * 0.045;
+            swipeVel.x = Math.max(-2.5, Math.min(2.5, swipeVel.x + dx));
+            swipeVel.y = Math.max(-2.5, Math.min(2.5, swipeVel.y + dy));
+            const speed = Math.hypot(dx, dy);
+            ripplePower = Math.min(1.8, ripplePower + speed * 0.55);
+          }
+          lastX = clientX;
+          lastY = clientY;
+        };
+
+        window.addEventListener('mousemove', (e) => {
+          if (window.scrollY < heroSection.offsetHeight) {
+            handleMove(e.clientX, e.clientY);
+          }
+        }, { passive: true });
+
+        heroSection.addEventListener('touchstart', (e) => {
+          if (e.touches[0]) {
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+            ripplePower = Math.min(1.6, ripplePower + 0.65);
+          }
+        }, { passive: true });
+
+        heroSection.addEventListener('touchmove', (e) => {
+          if (e.touches[0]) {
+            handleMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+
+        heroSection.addEventListener('touchend', () => {
+          lastX = null;
+          lastY = null;
+        }, { passive: true });
+
+        const clock = new THREE.Clock();
+        const animate = () => {
+          requestAnimationFrame(animate);
+          const elapsed = clock.getElapsedTime();
+
+          currentPointer.lerp(targetPointer, 0.06);
+          swipeVel.multiplyScalar(0.92);
+          ripplePower *= 0.94;
+
+          uniforms.uTime.value = elapsed;
+          uniforms.uPointer.value.copy(currentPointer);
+          uniforms.uSwipeVel.value.copy(swipeVel);
+          uniforms.uRipplePower.value = ripplePower;
+
+          camera.position.x += (currentPointer.x * 1.4 - camera.position.x) * 0.04;
+          camera.position.y += ((7.2 + currentPointer.y * 0.8) - camera.position.y) * 0.04;
+          camera.lookAt(0, -0.6, 0);
+
+          renderer.render(scene, camera);
+        };
+
+        animate();
+      }
+      initThreeParticleWave();
+
+      /* =========================================
+         3. BEFORE / AFTER SLIDERS
+         ========================================= */
+      document.querySelectorAll('.ba-viewport').forEach((viewport) => {
+        const range = viewport.querySelector('.ba-range');
+        if (!range) return;
+        const syncPos = () => {
+          viewport.style.setProperty('--pos', `${range.value}%`);
+        };
+        range.addEventListener('input', syncPos);
+        syncPos();
+      });
+
+      /* =========================================
+         4. GSAP ENTRANCE & SCROLL ANIMATIONS
+         ========================================= */
+      function initAnimations() {
+        if (typeof gsap === 'undefined') return;
+        if (typeof ScrollTrigger !== 'undefined') {
+          gsap.registerPlugin(ScrollTrigger);
+        }
+
+        gsap.from('.hero-anim', {
+          y: 36,
+          opacity: 0,
+          duration: 1.0,
+          stagger: 0.12,
+          ease: 'power4.out',
+          clearProps: 'transform,opacity'
+        });
+
+        if (typeof ScrollTrigger !== 'undefined') {
+          gsap.utils.toArray('.reveal-head').forEach((el) => {
+            gsap.from(el, {
+              y: 28,
+              opacity: 0,
+              duration: 0.85,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+            });
+          });
+
+          gsap.from('.reveal-card', {
+            y: 40,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#services .bento-grid', start: 'top 84%', once: true }
+          });
+
+          gsap.from('.reveal-gallery', {
+            y: 40,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#gallery .bento-grid', start: 'top 84%', once: true }
+          });
+
+          gsap.from('.reveal-stat', {
+            y: 36,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#why-us .bento-grid', start: 'top 84%', once: true }
+          });
+
+          gsap.from('.reveal-booking', {
+            y: 38,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '.reveal-booking', start: 'top 85%', once: true }
+          });
+        }
+      }
+      initAnimations();
+
+      /* =========================================
+         5. INTERACTIVE CALCULATOR MODAL
+         ========================================= */
+      const modal = document.getElementById('calc-modal');
+      const closeBtn = document.getElementById('close-calc');
+      const classBtns = document.querySelectorAll('.pill-btn');
+      const serviceItems = document.querySelectorAll('.calc-service-item');
+      const totalOutput = document.getElementById('calc-total-output');
+      const waLink = document.getElementById('calc-wa-link');
+      const tgLink = document.getElementById('calc-tg-link');
+
+      let currentMultiplier = 1;
+      let currentClassName = 'Седан / Купе';
+
+      const formatPrice = (val) => {
+        return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      };
+
+      const updateCalculator = () => {
+        let baseSum = 0;
+        const selectedNames = [];
+
+        serviceItems.forEach((item) => {
+          if (item.classList.contains('selected')) {
+            baseSum += Number(item.dataset.price || 0);
+            selectedNames.push(item.dataset.title);
+          }
+        });
+
+        const total = Math.round((baseSum * currentMultiplier) / 500) * 500;
+        totalOutput.textContent = formatPrice(total);
+
+        const message = selectedNames.length > 0
+          ? `Здравствуйте! Посчитал стоимость на сайте BLACK GARAGE:\nКузов: ${currentClassName}\nУслуги: ${selectedNames.join(', ')}\nПолучилось от ${formatPrice(total)}.\nКогда можно приехать?`
+          : `Здравствуйте! Подскажите стоимость услуг в BLACK GARAGE для кузова "${currentClassName}".`;
+
+        const encoded = encodeURIComponent(message);
+        waLink.href = `https://wa.me/79990000000?text=${encoded}`;
+        tgLink.href = `https://t.me/blackgarage_studio?text=${encoded}`;
+      };
+
+      const openModal = (presetKey = null) => {
+        if (presetKey) {
+          serviceItems.forEach((item) => {
+            item.classList.remove('just-picked');
+            if (item.dataset.key === presetKey) {
+              item.classList.add('selected', 'just-picked');
+              setTimeout(() => item.classList.remove('just-picked'), 900);
+            } else {
+              item.classList.remove('selected');
+            }
+          });
+        }
+        updateCalculator();
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        if (typeof gsap !== 'undefined') {
+          gsap.to(modal, { opacity: 1, duration: 0.28, ease: 'power2.out' });
+          gsap.fromTo('.modal-panel', { y: 24, scale: 0.97 }, { y: 0, scale: 1, duration: 0.36, ease: 'power3.out' });
+        } else {
+          modal.style.opacity = '1';
+        }
+      };
+
+      const closeModal = () => {
+        if (typeof gsap !== 'undefined') {
+          gsap.to(modal, {
+            opacity: 0,
+            duration: 0.22,
+            onComplete: () => {
+              modal.classList.remove('open');
+              document.body.style.overflow = '';
+            }
+          });
+        } else {
+          modal.classList.remove('open');
+          modal.style.opacity = '0';
+          document.body.style.overflow = '';
+        }
+      };
+
+      document.querySelectorAll('.open-calc-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => openModal());
+      });
+
+      document.querySelectorAll('.open-calc-preset').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openModal(btn.dataset.preset);
+        });
+      });
+
+      document.querySelectorAll('.service-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          openModal(card.dataset.calcService);
+        });
+      });
+
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+
+      classBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          classBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMultiplier = Number(btn.dataset.multiplier || 1);
+          currentClassName = btn.dataset.classname || 'Седан / Купе';
+          updateCalculator();
+        });
+      });
+
+      serviceItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          item.classList.toggle('selected');
+          updateCalculator();
+        });
+      });
+
+      updateCalculator();
+    });
+  </script>
+</body>
+</html>
