@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA LAB — Онлайн-академия дизайна и нейросетей</title>
+  <meta name="description" content="Освой дизайн и нейросети за 30 дней в академии AURA LAB. Живая практика, 4 проекта в портфолио и поддержка наставников." />
+
+  <!-- Google Fonts: Unbounded & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Unbounded', 'sans-serif'],
+            sans: ['Manrope', 'sans-serif'],
+          },
+          colors: {
+            surface: '#f8fafc',
+            brandBlue: '#2563eb',
+            brandViolet: '#7c3aed',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js & GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-surface: #f8fafc;
+      --accent-blue: #2563eb;
+      --accent-violet: #7c3aed;
+    }
+
+    html, body {
+      background-color: var(--bg-surface);
+      color: #0f172a;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Unbounded', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Apple-like translucent glass cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 20px 48px -16px rgba(37, 99, 235, 0.08),
+        0 4px 16px -4px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease;
+    }
+
+    .glass-card:hover {
+      box-shadow:
+        0 26px 56px -16px rgba(37, 99, 235, 0.14),
+        0 8px 24px -6px rgba(124, 58, 237, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .glass-nav {
+      background: rgba(248, 250, 252, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.75);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow:
+        0 14px 30px -8px rgba(37, 99, 235, 0.42),
+        0 4px 12px -2px rgba(124, 58, 237, 0.25);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s ease,
+                  filter 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 20px 36px -8px rgba(37, 99, 235, 0.5),
+        0 6px 16px -2px rgba(124, 58, 237, 0.32);
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: #1e293b;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.06);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      border-color: rgba(37, 99, 235, 0.4);
+      background: #ffffff;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Soft ambient light glows strictly in blue & violet on #f8fafc */
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Accordion smooth height */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-inner {
+      overflow: hidden;
+    }
+
+    .faq-icon {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .faq-item[data-open="true"] .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Modal transition */
+    #signup-modal {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    #signup-modal.modal-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #signup-modal.modal-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Subtle hero canvas layer */
+    #hero-3d-canvas {
+      touch-action: pan-y;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 selection:bg-blue-100 selection:text-blue-700">
+
+  <!-- Header -->
+  <header class="glass-nav fixed top-0 left-0 right-0 z-40">
+    <div class="mx-auto flex max-w-[1280px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-md shadow-blue-600/20">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span class="font-display text-base font-semibold tracking-tight text-slate-900">AURA LAB</span>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+        <a href="#program" class="transition hover:text-blue-600">Программа</a>
+        <a href="#works" class="transition hover:text-blue-600">Работы учеников</a>
+        <a href="#pricing" class="transition hover:text-blue-600">Тарифы</a>
+        <a href="#faq" class="transition hover:text-blue-600">Вопросы</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button type="button" data-open-modal="Бесплатный урок" class="hidden rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-800 border border-slate-200/80 shadow-sm transition hover:border-blue-300 hover:text-blue-600 sm:inline-flex">
+          Бесплатный урок
+        </button>
+        <button type="button" id="mobile-menu-btn" aria-label="Открыть меню" class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/85 border border-slate-200/80 text-slate-700 md:hidden">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden border-t border-slate-200/70 bg-white/95 backdrop-blur-xl md:hidden">
+      <div class="flex flex-col gap-1 px-4 py-4 text-base font-medium text-slate-700">
+        <a href="#program" class="mobile-link rounded-xl px-3 py-3 hover:bg-blue-50/70">Программа</a>
+        <a href="#works" class="mobile-link rounded-xl px-3 py-3 hover:bg-blue-50/70">Работы учеников</a>
+        <a href="#pricing" class="mobile-link rounded-xl px-3 py-3 hover:bg-blue-50/70">Тарифы</a>
+        <a href="#faq" class="mobile-link rounded-xl px-3 py-3 hover:bg-blue-50/70">Частые вопросы</a>
+        <button type="button" data-open-modal="Бесплатный урок" class="btn-primary mt-2 w-full rounded-2xl py-3.5 text-center text-sm font-semibold">
+          Записаться на бесплатный урок
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. ГЛАВНЫЙ ЭКРАН (HERO) + THREE.JS 3D -->
+    <section id="hero-section" class="relative overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28">
+      <!-- Ambient background soft light orbs -->
+      <div class="ambient-orb -top-24 left-1/4 h-[380px] w-[380px] bg-blue-200/45"></div>
+      <div class="ambient-orb top-16 right-0 h-[420px] w-[420px] bg-violet-200/40"></div>
+
+      <!-- Three.js 3D Scene Container -->
+      <div class="pointer-events-none absolute inset-0 z-0">
+        <canvas id="hero-3d-canvas" class="h-full w-full"></canvas>
+      </div>
+
+      <div class="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <!-- Left: Main Headline & CTA -->
+          <div class="lg:col-span-7">
+            <div class="hero-anim inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-4 py-1.5 text-xs font-semibold text-blue-700 shadow-sm backdrop-blur-md sm:text-sm">
+              <span class="h-2 w-2 rounded-full bg-gradient-to-r from-blue-600 to-violet-600"></span>
+              Онлайн-академия дизайна и нейросетей
+            </div>
+
+            <h1 class="hero-anim mt-6 font-display text-[28px] font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-[42px] lg:text-[48px]">
+              ОСВОЙ ДИЗАЙН И НЕЙРОСЕТИ <span class="gradient-text">ЗА 30 ДНЕЙ</span>
+            </h1>
+
+            <p class="hero-anim mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Покажем, как соединить Figma, лёгкий 3D и нейросети в реальных коммерческих задачах. Без обещаний золотых гор — за месяц вы сделаете 4 живых проекта в портфолио и поймёте, как работать быстрее без потери вкуса.
+            </p>
+
+            <div class="hero-anim mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+              <button type="button" data-open-modal="Бесплатный урок" class="btn-primary inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-2xl px-7 py-3.5 text-base font-semibold">
+                <span>Записаться на бесплатный урок</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+              <a href="#program" class="btn-secondary inline-flex min-h-[54px] items-center justify-center rounded-2xl px-6 py-3.5 text-base font-semibold">
+                Смотреть программу
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Neat Schedule & Stats Card -->
+          <div class="lg:col-span-5">
+            <div class="hero-anim glass-card rounded-3xl p-6 sm:p-8">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Ближайший поток</p>
+                  <p class="mt-1.5 font-display text-xl font-semibold text-slate-900 sm:text-2xl">Старт 12 февраля</p>
+                </div>
+                <span class="rounded-2xl bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 border border-blue-100">
+                  Осталось 7 мест
+                </span>
+              </div>
+
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                Живые эфиры проходят два раза в неделю по вечерам. Все записи, файлы и подсказки остаются у вас навсегда.
+              </p>
+
+              <div class="mt-6 grid grid-cols-2 gap-3.5">
+                <div class="rounded-2xl bg-white/85 p-4 border border-slate-100 shadow-sm">
+                  <p class="font-display text-xl font-bold text-slate-900 sm:text-2xl">1 400+</p>
+                  <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm">выпускников уже с кейсами</p>
+                </div>
+                <div class="rounded-2xl bg-white/85 p-4 border border-slate-100 shadow-sm">
+                  <p class="font-display text-xl font-bold gradient-text sm:text-2xl">С 1-го дня</p>
+                  <p class="mt-1 text-xs font-medium text-slate-500 sm:text-sm">практика вместо сухой теории</p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-blue-50/90 to-violet-50/90 px-4 py-3.5 border border-blue-100/80">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </span>
+                  <span class="text-sm font-medium text-slate-700">Нагрузка: 5–6 часов в неделю</span>
+                </div>
+                <span class="text-xs font-semibold text-violet-700">30 дней</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ПРОГРАММА ОБУЧЕНИЯ (АСИММЕТРИЧНАЯ BENTO GRID) -->
+    <section id="program" class="relative py-16 sm:py-24">
+      <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div class="reveal-block max-w-2xl">
+          <p class="text-sm font-semibold text-blue-600">Программа обучения</p>
+          <h2 class="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-4xl">
+            Четыре шага от идеи до сильного портфолио
+          </h2>
+          <p class="mt-3 text-base text-slate-600 sm:text-lg">
+            Каждый модуль закрывает конкретный навык. Вы сразу применяете инструменты в деле, а не просто смотрите лекции.
+          </p>
+        </div>
+
+        <!-- Asymmetrical Bento Grid: 6-col layout on desktop so Module 1 spans 4 cols (2/3 width = 2 visual columns) -->
+        <div class="mt-10 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-6 lg:gap-6">
+          <!-- Модуль 1: Широкий на 2 визуальные колонки (4/6 в сетке) -->
+          <article class="bento-card glass-card flex flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-4">
+            <div class="grid gap-6 md:grid-cols-12 md:items-center">
+              <div class="md:col-span-7">
+                <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-100">
+                  Модуль 1 · Неделя 1
+                </span>
+                <h3 class="mt-4 font-display text-xl font-semibold text-slate-900 sm:text-2xl">
+                  База нейросетей и генерация графики
+                </h3>
+                <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Разберётесь в логике Midjourney и Flux, научитесь управлять светом, ракурсом и материалами. Перестанете полагаться на случай и начнёте собирать серии иллюстраций в едином стиле для реальных брендов.
+                </p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Точные промпты</span>
+                  <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Свет и фактура</span>
+                  <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Единый стиль серии</span>
+                  <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Апскейл и доработка</span>
+                </div>
+              </div>
+
+              <div class="md:col-span-5">
+                <div class="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/90 shadow-md shadow-blue-900/5">
+                  <img
+                    src="https://images.unsplash.com/photo-1678972726040-2f2cefc3cefa?auto=format&fit=crop&w=1200&q=85"
+                    alt="Генерация светлой 3D и нейрографики в AURA LAB"
+                    loading="lazy"
+                    class="h-full w-full object-cover transition duration-500 hover:scale-105"
+                  />
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Модуль 2: Компактная плитка -->
+          <article class="bento-card glass-card flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-2">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 border border-violet-100">
+                  Модуль 2 · Неделя 2
+                </span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h6a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM15 5a1 1 0 011-1h3a1 1 0 011 1v5a1 1 0 01-1 1h-3a1 1 0 01-1-1V5z" />
+                  </svg>
+                </span>
+              </div>
+              <h3 class="mt-4 font-display text-lg font-semibold text-slate-900 sm:text-xl">
+                Интерфейсы и типографика в Figma
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+                Соберёте аккуратные экраны для мобильного приложения и сайта. Настроите сетку, шрифтовые пары и живые компоненты.
+              </p>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Сетки и воздух</span>
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Auto Layout</span>
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Прототип</span>
+            </div>
+          </article>
+
+          <!-- Модуль 3: Компактная плитка -->
+          <article class="bento-card glass-card flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-100">
+                  Модуль 3 · Неделя 3
+                </span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+                  </svg>
+                </span>
+              </div>
+              <h3 class="mt-4 font-display text-lg font-semibold text-slate-900 sm:text-xl">
+                Объёмные объекты и лёгкий 3D-рендер
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+                Освоите создание стеклянных форм, мягких пластиковых и металлических фактур. Научитесь встраивать 3D-сцены в сайты и презентации без перегруза.
+              </p>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Стекло и неон</span>
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Студийный свет</span>
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Интерактив для веба</span>
+            </div>
+          </article>
+
+          <!-- Модуль 4: Компактная плитка -->
+          <article class="bento-card glass-card flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 border border-violet-100">
+                  Модуль 4 · Неделя 4
+                </span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+              </div>
+              <h3 class="mt-4 font-display text-lg font-semibold text-slate-900 sm:text-xl">
+                Портфолио и первые коммерческие заказы
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+                Соберёте 4 оформленных кейса, научитесь рассказывать о своих решениях понятным языком и узнаете, как оценивать проект и договариваться с заказчиком.
+              </p>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Подача кейсов</span>
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Расчёт сметы</span>
+              <span class="rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200/80">Первые отклики</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. РАБОТЫ УЧЕНИКОВ (ВИЗУАЛЬНЫЙ БЛОК) -->
+    <section id="works" class="relative py-16 sm:py-24">
+      <div class="ambient-orb left-0 top-1/3 h-[340px] w-[340px] bg-blue-100/70"></div>
+      <div class="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div class="reveal-block flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div class="max-w-2xl">
+            <p class="text-sm font-semibold text-violet-600">Работы учеников</p>
+            <h2 class="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-4xl">
+              Что получается уже на первом месяце
+            </h2>
+          </div>
+          <p class="max-w-md text-sm text-slate-600 sm:text-base">
+            Ребята приходили с разным уровнем подготовки — большинство открывали дизайн-редакторы впервые.
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-12">
+          <!-- Работа 1: 3D-рендер -->
+          <article class="work-card glass-card group overflow-hidden rounded-3xl p-4 sm:p-5">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl">
+              <img
+                src="https://images.unsplash.com/photo-1757167301180-aa281427cdf3?auto=format&fit=crop&w=1200&q=85"
+                alt="3D-рендер абстрактной стеклянной формы для бренда"
+                loading="lazy"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <span class="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 backdrop-blur-md shadow-sm">
+                3D-рендер
+              </span>
+            </div>
+            <div class="px-1 pt-5 pb-2">
+              <div class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                Сделала с нуля за 9 дней
+              </div>
+              <h3 class="mt-3 font-display text-lg font-semibold text-slate-900">
+                Визуал для бренда косметики
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                Марина до курса никогда не работала в 3D. Разобралась со светом и материалами и собрала серию рендеров для карточек товара.
+              </p>
+            </div>
+          </article>
+
+          <!-- Работа 2: Интерфейс приложения -->
+          <article class="work-card glass-card group overflow-hidden rounded-3xl p-4 sm:p-5">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl">
+              <img
+                src="https://images.unsplash.com/photo-1551721434-8b94ddff0e6d?auto=format&fit=crop&w=1200&q=85"
+                alt="Интерфейс мобильного приложения на экране смартфона"
+                loading="lazy"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <span class="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 backdrop-blur-md shadow-sm">
+                Интерфейс приложения
+              </span>
+            </div>
+            <div class="px-1 pt-5 pb-2">
+              <div class="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+                Сделал с нуля за 14 дней
+              </div>
+              <h3 class="mt-3 font-display text-lg font-semibold text-slate-900">
+                Мобильный трекер привычек
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                Артём продумал логику 12 экранов, собрал чистый UI в Figma и добавил объёмные иллюстрации, сгенерированные по своим промптам.
+              </p>
+            </div>
+          </article>
+
+          <!-- Работа 3: Нейро-арт -->
+          <article class="work-card glass-card group overflow-hidden rounded-3xl p-4 sm:p-5">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl">
+              <img
+                src="https://images.unsplash.com/photo-1729433272880-a697791721e7?auto=format&fit=crop&w=1200&q=85"
+                alt="Нейро-арт обложка с голубыми и фиолетовыми формами"
+                loading="lazy"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <span class="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 backdrop-blur-md shadow-sm">
+                Нейро-арт
+              </span>
+            </div>
+            <div class="px-1 pt-5 pb-2">
+              <div class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                Сделала с нуля за 5 дней
+              </div>
+              <h3 class="mt-3 font-display text-lg font-semibold text-slate-900">
+                Обложки для музыкального релиза
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                Лера научилась управлять цветом и стеклянной текстурой в генерациях и сделала серию обложек для независимого артиста.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ТАРИФЫ ОБУЧЕНИЯ -->
+    <section id="pricing" class="relative py-16 sm:py-24">
+      <div class="ambient-orb right-10 top-10 h-[360px] w-[360px] bg-violet-100/70"></div>
+      <div class="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div class="reveal-block mx-auto max-w-2xl text-center">
+          <p class="text-sm font-semibold text-blue-600">Тарифы обучения</p>
+          <h2 class="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-4xl">
+            Прозрачные условия без скрытых доплат
+          </h2>
+          <p class="mt-3 text-base text-slate-600">
+            Оба формата дают полный доступ к программе и всем учебным материалам. Отличается только глубина обратной связи.
+          </p>
+        </div>
+
+        <div class="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2 lg:mt-12 lg:gap-8">
+          <!-- Тариф 1: Самостоятельный -->
+          <div class="pricing-card glass-card flex flex-col justify-between rounded-3xl p-7 sm:p-9">
+            <div>
+              <span class="inline-flex rounded-full bg-slate-100 px-3.5 py-1 text-xs font-semibold text-slate-700">
+                Базовый темп
+              </span>
+              <h3 class="mt-4 font-display text-2xl font-bold text-slate-900">Самостоятельный</h3>
+              <p class="mt-2 text-sm text-slate-600">
+                Подойдёт тем, кто любит двигаться в своём графике и уверенно разбирается по видеоурокам.
+              </p>
+
+              <div class="mt-6 flex items-baseline gap-2.5">
+                <span class="font-display text-3xl font-bold text-slate-900 sm:text-4xl">14 900 ₽</span>
+                <span class="text-sm font-medium text-slate-500">или 2 480 ₽/мес</span>
+              </div>
+
+              <ul class="mt-7 space-y-3.5 text-sm text-slate-700 sm:text-base">
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Доступ ко всем 4 модулям и обновлениям курса</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Библиотека готовых промптов, UI-китов и 3D-заготовок</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Закрытый чат участников вашего потока</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Проверка финального дипломного проекта</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Именной сертификат академии</span>
+                </li>
+              </ul>
+            </div>
+
+            <button type="button" data-open-modal="Тариф «Самостоятельный»" class="btn-secondary mt-8 min-h-[52px] w-full rounded-2xl py-3.5 text-center text-base font-semibold">
+              Выбрать самостоятельный
+            </button>
+          </div>
+
+          <!-- Тариф 2: С личным наставником -->
+          <div class="pricing-card glass-card relative flex flex-col justify-between rounded-3xl border-blue-300/80 bg-white/90 p-7 sm:p-9 shadow-xl shadow-blue-600/10">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex rounded-full bg-gradient-to-r from-blue-600 to-violet-600 px-3.5 py-1 text-xs font-semibold text-white">
+                  Максимум практики
+                </span>
+                <span class="text-xs font-semibold text-violet-700">Выбирают 78% учеников</span>
+              </div>
+
+              <h3 class="mt-4 font-display text-2xl font-bold text-slate-900">С личным наставником</h3>
+              <p class="mt-2 text-sm text-slate-600">
+                Для тех, кто хочет быстрее расти за счёт разборов и избежать типичных ошибок новичков.
+              </p>
+
+              <div class="mt-6 flex items-baseline gap-2.5">
+                <span class="font-display text-3xl font-bold gradient-text sm:text-4xl">29 900 ₽</span>
+                <span class="text-sm font-medium text-slate-500">или 4 980 ₽/мес</span>
+              </div>
+
+              <ul class="mt-7 space-y-3.5 text-sm text-slate-700 sm:text-base">
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Всё, что входит в тариф «Самостоятельный»</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Личный наставник — действующий дизайнер и 3D-специалист</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Подробный видеоразбор каждого задания за 24 часа</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>4 индивидуальных созвона по вашим макетам и кейсам</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span>Помощь в упаковке портфолио и первых откликах клиентам</span>
+                </li>
+              </ul>
+            </div>
+
+            <button type="button" data-open-modal="Тариф «С личным наставником»" class="btn-primary mt-8 min-h-[52px] w-full rounded-2xl py-3.5 text-center text-base font-semibold">
+              Выбрать с наставником
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ЧАСТЫЕ ВОПРОСЫ И ФИНАЛЬНЫЙ БЛОК TELEGRAM -->
+    <section id="faq" class="relative py-16 sm:py-24">
+      <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <!-- Left: FAQ Title -->
+          <div class="reveal-block lg:col-span-4">
+            <p class="text-sm font-semibold text-blue-600">Частые вопросы</p>
+            <h2 class="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+              Отвечаем честно на всё, что обычно спрашивают перед стартом
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Если вашего вопроса здесь нет, просто напишите нам в Telegram — отвечает живой куратор, а не робот.
+            </p>
+          </div>
+
+          <!-- Right: Interactive Accordion -->
+          <div class="space-y-3.5 lg:col-span-8">
+            <div class="faq-item glass-card rounded-2xl" data-open="true">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left" aria-expanded="true">
+                <span class="text-base font-semibold text-slate-900 sm:text-lg">Получится ли у меня, если я вообще не умею рисовать?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-6 pb-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Да. Современный диджитал-дизайн — это не академический рисунок, а умение выстроить композицию, подобрать чистые цвета и грамотно поставить задачу нейросети. Все эти правила мы разбираем по шагам на понятных примерах.
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl" data-open="false">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left" aria-expanded="false">
+                <span class="text-base font-semibold text-slate-900 sm:text-lg">Нужен ли мощный компьютер для работы с 3D и нейросетями?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-6 pb-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Нет, достаточно обычного ноутбука или MacBook на 8 ГБ памяти. Figma и генеративные нейросети работают прямо в браузере на удалённых серверах, а 3D-сцены в программе оптимизированы так, чтобы не перегружать компьютер.
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl" data-open="false">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left" aria-expanded="false">
+                <span class="text-base font-semibold text-slate-900 sm:text-lg">Как пользоваться платными нейросетями, если карты РФ не проходят?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-6 pb-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Мы даём пошаговую инструкцию по бесплатным и доступным сервисам, а также выдаём учебный доступ к основным генераторам на время обучения, чтобы вы не тратили время и деньги на сложные настройки.
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl" data-open="false">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left" aria-expanded="false">
+                <span class="text-base font-semibold text-slate-900 sm:text-lg">Что делать, если я не успею пройти всё ровно за 30 дней?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-6 pb-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Ничего страшного: все уроки, файлы и записи эфиров остаются в вашем личном кабинете навсегда. А поддержка наставника и проверка домашних заданий сохраняются ещё на 2 месяца после завершения потока.
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl" data-open="false">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 px-6 py-5 text-left" aria-expanded="false">
+                <span class="text-base font-semibold text-slate-900 sm:text-lg">Можно ли посмотреть стиль преподавания до оплаты?</span>
+                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-6 pb-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Конечно! Нажмите «Записаться на бесплатный урок» наверху — мы пришлём первый полноценный практический урок с разбором, где вы уже через 40 минут сделаете свою первую сцену.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Финальный блок с кнопкой перехода в Telegram -->
+        <div class="reveal-block mt-16 sm:mt-24">
+          <div class="glass-card relative overflow-hidden rounded-[2rem] border-blue-200/80 bg-gradient-to-br from-white/95 via-blue-50/75 to-violet-50/85 p-8 sm:p-12 lg:p-16">
+            <div class="ambient-orb -bottom-24 -right-12 h-[280px] w-[280px] bg-violet-200/60"></div>
+            <div class="ambient-orb -top-24 left-12 h-[240px] w-[240px] bg-blue-200/50"></div>
+
+            <div class="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+              <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1 text-xs font-semibold text-blue-700 border border-blue-100 shadow-sm">
+                  Живой канал академии
+                </span>
+                <h2 class="mt-4 font-display text-2xl font-bold text-slate-900 sm:text-4xl">
+                  Загляните в наш Telegram-канал
+                </h2>
+                <p class="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
+                  Там мы каждую неделю делимся рабочими промптами, разбираем работы подписчиков и отвечаем на вопросы о курсе без навязчивых продаж.
+                </p>
+              </div>
+
+              <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                <a
+                  href="https://t.me/auralab_design"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-primary inline-flex min-h-[56px] items-center justify-center gap-3 rounded-2xl px-8 py-4 text-base font-semibold"
+                >
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21.94 3.51a1.5 1.5 0 0 0-1.57-.22L2.49 10.67a1.5 1.5 0 0 0 .08 2.8l4.53 1.57 1.74 5.38a1.25 1.25 0 0 0 2.08.49l2.63-2.55 4.46 3.31a1.5 1.5 0 0 0 2.36-.92l2.9-15.9a1.5 1.5 0 0 0-.33-1.34ZM9.85 14.72l-.76 3.16-1.08-3.34 9.6-6.97-7.76 7.15Z"/>
+                  </svg>
+                  <span>Перейти в Telegram</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white/60 py-10 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 px-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5">
+        <span class="font-display text-sm font-semibold text-slate-900">AURA LAB</span>
+        <span>·</span>
+        <span>Онлайн-академия дизайна и нейросетей</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-6">
+        <a href="#program" class="hover:text-blue-600 transition">Программа</a>
+        <a href="#works" class="hover:text-blue-600 transition">Работы</a>
+        <a href="#pricing" class="hover:text-blue-600 transition">Тарифы</a>
+        <a href="https://t.me/auralab_design" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">Telegram</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Signup Modal -->
+  <div id="signup-modal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="glass-card relative w-full max-w-md rounded-3xl bg-white/95 p-6 sm:p-8 shadow-2xl">
+      <button type="button" id="close-modal-btn" aria-label="Закрыть окно" class="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <div id="modal-form-view">
+        <span id="modal-badge" class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-100">
+          Бесплатный урок
+        </span>
+        <h3 id="modal-title" class="mt-3 font-display text-xl font-bold text-slate-900 sm:text-2xl">
+          Оставьте контакт
+        </h3>
+        <p class="mt-2 text-sm text-slate-600">
+          Пришлём ссылку на первый практический урок в Telegram и ответим на вопросы по программе.
+        </p>
+
+        <form id="lead-form" class="mt-6 space-y-4">
+          <div>
+            <label for="lead-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Ваше имя</label>
+            <input id="lead-name" type="text" required placeholder="Например, Алина" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
+          </div>
+          <div>
+            <label for="lead-contact" class="block text-xs font-semibold text-slate-700 mb-1.5">Telegram или телефон</label>
+            <input id="lead-contact" type="text" required placeholder="@username или +7 999 000-00-00" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
+          </div>
+          <button type="submit" class="btn-primary min-h-[50px] w-full rounded-2xl py-3.5 text-sm font-semibold">
+            Получить доступ к уроку
+          </button>
+          <p class="text-center text-xs text-slate-400">
+            Без спама и навязчивых звонков — напишем только по делу.
+          </p>
+        </form>
+      </div>
+
+      <div id="modal-success-view" class="hidden py-6 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-600/25">
+          <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+        </div>
+        <h3 class="mt-5 font-display text-xl font-bold text-slate-900">Готово!</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600">
+          Заявка принята. Куратор AURA LAB уже отправляет вам приглашение и материалы первого урока.
+        </p>
+        <button type="button" id="modal-done-btn" class="btn-secondary mt-6 w-full rounded-2xl py-3 text-sm font-semibold">
+          Вернуться на сайт
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Scripts: Three.js 3D Scene, GSAP Animations, Accordion, Modal -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Mobile Navigation Toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-link').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // 2. Interactive FAQ Accordion
+      const faqItems = document.querySelectorAll('.faq-item');
+      faqItems.forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        trigger.addEventListener('click', () => {
+          const isOpen = item.getAttribute('data-open') === 'true';
+          faqItems.forEach((other) => {
+            other.setAttribute('data-open', 'false');
+            other.querySelector('.faq-trigger').setAttribute('aria-expanded', 'false');
+          });
+          if (!isOpen) {
+            item.setAttribute('data-open', 'true');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // 3. Signup Modal
+      const modal = document.getElementById('signup-modal');
+      const modalBadge = document.getElementById('modal-badge');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const modalDoneBtn = document.getElementById('modal-done-btn');
+      const leadForm = document.getElementById('lead-form');
+      const formView = document.getElementById('modal-form-view');
+      const successView = document.getElementById('modal-success-view');
+
+      const openModal = (label) => {
+        modalBadge.textContent = label || 'Бесплатный урок';
+        formView.classList.remove('hidden');
+        successView.classList.add('hidden');
+        modal.classList.remove('modal-hidden');
+        modal.classList.add('modal-visible');
+        mobileMenu.classList.add('hidden');
+      };
+
+      const closeModal = () => {
+        modal.classList.remove('modal-visible');
+        modal.classList.add('modal-hidden');
+      };
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-open-modal')));
+      });
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modalDoneBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      leadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        formView.classList.add('hidden');
+        successView.classList.remove('hidden');
+        leadForm.reset();
+      });
+
+      // 4. Lightweight Three.js 3D Scene (floating translucent blue & violet rings + crystals)
+      const initThreeScene = () => {
+        if (typeof THREE === 'undefined') return;
+        const canvas = document.getElementById('hero-3d-canvas');
+        const heroSection = document.getElementById('hero-section');
+        if (!canvas || !heroSection) return;
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+        camera.position.set(0, 0, 11);
+
+        // Soft bright Apple-like lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
+        scene.add(ambientLight);
+
+        const blueLight = new THREE.DirectionalLight(0x60a5fa, 1.4);
+        blueLight.position.set(5, 6, 7);
+        scene.add(blueLight);
+
+        const violetLight = new THREE.DirectionalLight(0xa78bfa, 1.25);
+        violetLight.position.set(-6, -4, 5);
+        scene.add(violetLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        // Materials: translucent frosted blue & violet glass
+        const blueGlassMat = new THREE.MeshPhysicalMaterial({
+          color: 0x3b82f6,
+          roughness: 0.16,
+          metalness: 0.08,
+          transparent: true,
+          opacity: 0.42,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.1,
+        });
+
+        const violetGlassMat = new THREE.MeshPhysicalMaterial({
+          color: 0x8b5cf6,
+          roughness: 0.18,
+          metalness: 0.08,
+          transparent: true,
+          opacity: 0.38,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.12,
+        });
+
+        const pearlMat = new THREE.MeshPhysicalMaterial({
+          color: 0xdbeafe,
+          roughness: 0.12,
+          metalness: 0.12,
+          transparent: true,
+          opacity: 0.52,
+          clearcoat: 1.0,
+        });
+
+        // Floating volumetric rings & crystals
+        const objects = [];
+
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.24, 24, 72), blueGlassMat);
+        ring1.position.set(2.4, 0.8, -1.2);
+        ring1.rotation.set(0.7, 0.4, 0.2);
+        group.add(ring1);
+        objects.push({ mesh: ring1, baseY: 0.8, speed: 0.7, amp: 0.22, rx: 0.0022, ry: 0.003 });
+
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.17, 20, 64), violetGlassMat);
+        ring2.position.set(-3.1, -1.1, -2.0);
+        ring2.rotation.set(-0.5, 0.8, 0.4);
+        group.add(ring2);
+        objects.push({ mesh: ring2, baseY: -1.1, speed: 0.9, amp: 0.26, rx: -0.002, ry: 0.0025 });
+
+        const crystal1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), pearlMat);
+        crystal1.position.set(3.9, -1.4, -0.6);
+        group.add(crystal1);
+        objects.push({ mesh: crystal1, baseY: -1.4, speed: 1.1, amp: 0.28, rx: 0.003, ry: 0.004 });
+
+        const crystal2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 0), violetGlassMat);
+        crystal2.position.set(-2.2, 2.1, -1.5);
+        group.add(crystal2);
+        objects.push({ mesh: crystal2, baseY: 2.1, speed: 0.85, amp: 0.2, rx: 0.0025, ry: -0.003 });
+
+        const crystal3 = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.13, 18, 52), pearlMat);
+        crystal3.position.set(0.2, 2.4, -2.4);
+        crystal3.rotation.set(0.9, -0.3, 0.1);
+        group.add(crystal3);
+        objects.push({ mesh: crystal3, baseY: 2.4, speed: 0.75, amp: 0.18, rx: 0.0018, ry: 0.002 });
+
+        const updateSize = () => {
+          const width = heroSection.clientWidth;
+          const height = heroSection.clientHeight;
+          renderer.setSize(width, height, false);
+          camera.aspect = width / Math.max(height, 1);
+          camera.updateProjectionMatrix();
+
+          // Adjust layout scale gracefully for mobile screens
+          if (width < 768) {
+            group.scale.set(0.68, 0.68, 0.68);
+            group.position.set(0, -0.6, 0);
+          } else {
+            group.scale.set(1, 1, 1);
+            group.position.set(0.35, 0, 0);
+          }
+        };
+
+        updateSize();
+        window.addEventListener('resize', updateSize, { passive: true });
+
+        // Smooth mouse & touch reaction
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
+
+        const handlePointer = (clientX, clientY) => {
+          const nx = (clientX / window.innerWidth) * 2 - 1;
+          const ny = (clientY / window.innerHeight) * 2 - 1;
+          targetX = nx * 0.45;
+          targetY = -ny * 0.35;
+        };
+
+        window.addEventListener('pointermove', (e) => handlePointer(e.clientX, e.clientY), { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) {
+            handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+
+        // Pause rendering when hero is scrolled out of view to keep mobile buttery smooth
+        let isHeroVisible = true;
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            isHeroVisible = entries[0].isIntersecting;
+          }, { threshold: 0.05 });
+          observer.observe(heroSection);
+        }
+
+        const clock = new THREE.Clock();
+        const animate = () => {
+          requestAnimationFrame(animate);
+          if (!isHeroVisible) return;
+
+          const t = clock.getElapsedTime();
+          currentX += (targetX - currentX) * 0.045;
+          currentY += (targetY - currentY) * 0.045;
+
+          group.rotation.y = currentX * 0.55;
+          group.rotation.x = -currentY * 0.45;
+
+          objects.forEach((item) => {
+            item.mesh.position.y = item.baseY + Math.sin(t * item.speed) * item.amp;
+            item.mesh.rotation.x += item.rx;
+            item.mesh.rotation.y += item.ry;
+          });
+
+          renderer.render(scene, camera);
+        };
+
+        animate();
+      };
+
+      // 5. GSAP Scroll & Entrance Animations
+      const initAnimations = () => {
+        if (typeof gsap === 'undefined') return;
+        if (typeof ScrollTrigger !== 'undefined') {
+          gsap.registerPlugin(ScrollTrigger);
+        }
+
+        // Hero entrance
+        gsap.from('.hero-anim', {
+          y: 26,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+
+        if (typeof ScrollTrigger === 'undefined') return;
+
+        // Section headers
+        gsap.utils.toArray('.reveal-block').forEach((el) => {
+          gsap.from(el, {
+            y: 24,
+            opacity: 0,
+            duration: 0.75,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true,
+            },
+          });
+        });
+
+        // Bento Grid, Student Works, Pricing Cards
+        const animateGroup = (selector) => {
+          const items = gsap.utils.toArray(selector);
+          if (!items.length) return;
+          gsap.from(items, {
+            y: 28,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: items[0],
+              start: 'top 88%',
+              once: true,
+            },
+          });
+        };
+
+        animateGroup('.bento-card');
+        animateGroup('.work-card');
+        animateGroup('.pricing-card');
+      };
+
+      initThreeScene();
+      initAnimations();
+    });
+  </script>
+</body>
+</html>
