@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>APEX CLUB — Закрытое сообщество практиков по бизнесу и инвестициям</title>
+  <meta name="description" content="APEX CLUB — закрытый Telegram-канал Артема Воронова. Разборы реальных ниш, закрытые прямые эфиры и сильное окружение предпринимателей и инвесторов.">
+
+  <!-- Google Fonts: Unbounded & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Three.js & GSAP via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-emerald: #041311;
+      --bg-emerald-deep: #020b0a;
+      --glass-bg: rgba(7, 29, 25, 0.58);
+      --glass-bg-hover: rgba(10, 39, 34, 0.74);
+      --gold: #d4af37;
+      --gold-light: #f0d77b;
+      --gold-soft: rgba(212, 175, 55, 0.22);
+      --gold-glow: rgba(212, 175, 55, 0.34);
+      --text-primary: #f5f5f0;
+      --text-secondary: #b9cac5;
+      --text-muted: #7f9790;
+      --font-display: 'Unbounded', sans-serif;
+      --font-body: 'Manrope', sans-serif;
+      --container-max: 1280px;
+      --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-emerald);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-emerald);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Soft Emerald-Gold Glows */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(16, 82, 68, 0.26) 0%, transparent 45%),
+        radial-gradient(circle at 85% 48%, rgba(212, 175, 55, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 30% 88%, rgba(13, 66, 55, 0.24) 0%, transparent 48%);
+    }
+
+    /* Centered Container up to 1280px */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 20px;
+      padding-right: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding-left: 36px;
+        padding-right: 36px;
+      }
+    }
+
+    /* =========================================
+       HEADER
+       ========================================= */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 18px 0;
+      border-bottom: 1px solid transparent;
+      transition: all 0.4s ease;
+    }
+
+    .site-header.scrolled {
+      padding: 12px 0;
+      background: rgba(4, 19, 17, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: rgba(212, 175, 55, 0.2);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      background: rgba(212, 175, 55, 0.08);
+      display: grid;
+      place-items: center;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .brand-emblem svg {
+      transform: rotate(-45deg);
+      color: var(--gold);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-light);
+    }
+
+    @media (min-width: 1024px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .header-btn {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--gold-light);
+      padding: 10px 18px;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: rgba(212, 175, 55, 0.08);
+      transition: all 0.3s var(--ease-luxury);
+      white-space: nowrap;
+    }
+
+    .header-btn:hover {
+      background: var(--gold);
+      color: var(--bg-emerald-deep);
+      box-shadow: 0 0 24px var(--gold-glow);
+    }
+
+    /* =========================================
+       SHARED GLASS CARD & TYPOGRAPHY
+       ========================================= */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(130%);
+      -webkit-backdrop-filter: blur(22px) saturate(130%);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(212, 175, 55, 0.16);
+      transition: transform 0.45s var(--ease-luxury), border-color 0.4s ease, background-color 0.4s ease, box-shadow 0.45s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .glass-card {
+        padding: 36px;
+      }
+    }
+
+    .glass-card:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(212, 175, 55, 0.52);
+      transform: translateY(-4px);
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.55),
+        0 0 36px -10px rgba(212, 175, 55, 0.22),
+        inset 0 1px 0 rgba(240, 215, 123, 0.26);
+    }
+
+    .btn-gold {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 58px;
+      padding: 17px 34px;
+      background: linear-gradient(135deg, #f0d77b 0%, #d4af37 52%, #b58d22 100%);
+      color: #041311;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 12px 32px -6px rgba(212, 175, 55, 0.45);
+      transition: transform 0.35s var(--ease-luxury), box-shadow 0.35s var(--ease-luxury);
+    }
+
+    .btn-gold::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.65s var(--ease-luxury);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px -4px rgba(212, 175, 55, 0.65);
+    }
+
+    .btn-gold:hover::before {
+      left: 140%;
+    }
+
+    /* =========================================
+       1. HERO SECTION + 3D GOLD CONSTELLATION
+       ========================================= */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 112px 0 72px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+      touch-action: pan-y;
+    }
+
+    #constellation-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 70% 45%, rgba(212, 175, 55, 0.06) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(4, 19, 17, 0.72) 0%, rgba(4, 19, 17, 0.25) 48%, rgba(4, 19, 17, 0.94) 100%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 48px;
+      }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2rem, 4.4vw, 3.85rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin: 20px 0 24px;
+    }
+
+    .hero-title .gold-accent {
+      background: linear-gradient(95deg, #f7e6a1 0%, #d4af37 55%, #b68f24 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 1.35vw, 1.15rem);
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 36px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .hero-actions {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+      }
+    }
+
+    .btn-outline-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      padding: 16px 26px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(7, 29, 25, 0.55);
+      backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-outline-gold:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    /* Author Card in Hero */
+    .author-card {
+      padding: 26px;
+      border-color: rgba(212, 175, 55, 0.34);
+      background: rgba(6, 25, 22, 0.72);
+    }
+
+    .author-head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .author-photo-wrap {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #f0d77b, #9b7a1a);
+      flex-shrink: 0;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.25);
+    }
+
+    .author-photo {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      border: 2px solid var(--bg-emerald);
+    }
+
+    .author-role {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .author-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .author-bio {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .author-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .author-stat-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(4, 19, 17, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    .author-stat-num {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .author-stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* =========================================
+       SECTIONS & GRIDS
+       ========================================= */
+    .section {
+      padding: 78px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 1024px) {
+      .section {
+        padding: 104px 0;
+      }
+    }
+
+    .section-head {
+      margin-bottom: 42px;
+      max-width: 680px;
+    }
+
+    @media (min-width: 1024px) {
+      .section-head {
+        margin-bottom: 52px;
+      }
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.65rem, 3.1vw, 2.65rem);
+      line-height: 1.12;
+      text-transform: uppercase;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Asymmetric Bento Grid for "Что внутри" */
+    .bento-inside {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .bento-inside {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+
+      .inside-wide {
+        grid-column: span 2;
+      }
+    }
+
+    .inside-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .inside-wide-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .inside-wide-layout {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 40px;
+        align-items: center;
+      }
+    }
+
+    .inside-wide-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inside-metric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(4, 19, 17, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .inside-metric-row span {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .inside-metric-row strong {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    .inside-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px -6px rgba(212, 175, 55, 0.3);
+      flex-shrink: 0;
+    }
+
+    .inside-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .inside-text {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .inside-note {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+
+    /* =========================================
+       3. SAMPLE TELEGRAM POST BLOCK
+       ========================================= */
+    .sample-section {
+      padding-top: 20px;
+    }
+
+    .sample-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .sample-layout {
+        grid-template-columns: 0.85fr 1.15fr;
+        gap: 48px;
+      }
+    }
+
+    .tg-post-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(11, 34, 30, 0.92) 0%, rgba(5, 20, 17, 0.96) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.58),
+        0 0 40px -12px rgba(212, 175, 55, 0.2);
+    }
+
+    @media (min-width: 640px) {
+      .tg-post-card {
+        padding: 28px 30px;
+      }
+    }
+
+    .tg-post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    .tg-channel-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tg-channel-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 1.5px solid var(--gold);
+    }
+
+    .tg-channel-name {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tg-post-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tg-tag-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      white-space: nowrap;
+    }
+
+    .tg-post-title {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .tg-numbers-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      background: rgba(3, 14, 12, 0.72);
+      border-left: 3px solid var(--gold);
+    }
+
+    @media (min-width: 560px) {
+      .tg-numbers-box {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .tg-num-item span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .tg-num-item strong {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .tg-post-body {
+      font-size: 14.5px;
+      color: #dbe5e2;
+      line-height: 1.62;
+      margin-bottom: 18px;
+    }
+
+    .tg-post-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 13px;
+      color: var(--gold-light);
+      margin-bottom: 20px;
+    }
+
+    .tg-post-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(212, 175, 55, 0.14);
+    }
+
+    .tg-reactions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tg-react-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tg-react-btn:hover,
+    .tg-react-btn.active {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: rgba(212, 175, 55, 0.55);
+      color: var(--gold-light);
+    }
+
+    .tg-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       4. TESTIMONIALS (3 CARDS WITH AVATARS)
+       ========================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+    }
+
+    .reviews-section {
+      border-top: 1px solid rgba(212, 175, 55, 0.14);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+      background: rgba(3, 14, 12, 0.6);
+    }
+
+    .review-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      border: 1px solid rgba(212, 175, 55, 0.24);
+    }
+
+    .review-text {
+      font-size: 15px;
+      color: #e6ecea;
+      line-height: 1.68;
+    }
+
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    .review-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      flex-shrink: 0;
+    }
+
+    .review-name {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .review-role {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* =========================================
+       5. FINAL BLOCK (WHO IS IT FOR + TG CTA)
+       ========================================= */
+    .final-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .final-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 32px;
+      }
+    }
+
+    .fit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .fit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .fit-bullet {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .fit-item p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .fit-item strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .cta-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 26px;
+      background: linear-gradient(155deg, rgba(11, 44, 38, 0.84) 0%, rgba(4, 19, 17, 0.92) 100%);
+      border-color: rgba(212, 175, 55, 0.42);
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.55),
+        0 0 48px -14px rgba(212, 175, 55, 0.25);
+    }
+
+    .cta-panel-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cta-panel-text {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .cta-perks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .cta-perk {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-gold-full {
+      width: 100%;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 34px 0 44px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3l8 16H4L12 3z"/>
+          </svg>
+        </div>
+        <span class="brand-title">APEX CLUB</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#inside">Что внутри</a>
+        <a href="#sample-post">Пример разбора</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#join">Кому подойдёт</a>
+      </nav>
+
+      <a href="https://t.me/apexclub_private" target="_blank" rel="noopener noreferrer" class="header-btn">Вступить в клуб</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =====================================
+         1. HERO SECTION + 3D CONSTELLATION
+         ===================================== -->
+    <section class="hero" id="hero-section">
+      <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Main Hero Copy -->
+          <div>
+            <span class="eyebrow hero-anim">Закрытый Telegram-канал по бизнесу и инвестициям</span>
+
+            <h1 class="hero-title hero-anim">
+              ЗАКРЫТОЕ СООБЩЕСТВО <span class="gold-accent">ПРАКТИКОВ</span>
+            </h1>
+
+            <p class="hero-desc hero-anim">
+              Разбираем реальные бизнес-модели с цифрами, делимся сделками из личного портфеля и проводим закрытые эфиры без лишней воды. Место, где вы экономите деньги на чужих ошибках и находите сильных партнеров.
+            </p>
+
+            <div class="hero-actions hero-anim">
+              <a href="https://t.me/apexclub_private" target="_blank" rel="noopener noreferrer" class="btn-gold">
+                <span>Вступить в канал</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </a>
+
+              <a href="#sample-post" class="btn-outline-gold">
+                Посмотреть пример разбора
+              </a>
+            </div>
+          </div>
+
+          <!-- Author Card -->
+          <aside class="glass-card author-card hero-anim" aria-label="Об авторе канала">
+            <div class="author-head">
+              <div class="author-photo-wrap">
+                <img
+                  class="author-photo"
+                  src="https://images.unsplash.com/photo-1771062917322-f87f4ba2f22b?auto=format&fit=crop&w=600&q=85"
+                  alt="Артем Воронов — автор APEX CLUB"
+                >
+              </div>
+              <div>
+                <div class="author-role">Автор канала</div>
+                <div class="author-name">Артем Воронов</div>
+              </div>
+            </div>
+
+            <p class="author-bio">
+              9 лет в реальном бизнесе и частных инвестициях. Собрал в одном канале тех, кто работает с настоящими деньгами и отвечает за свои решения.
+            </p>
+
+            <div class="author-stats">
+              <div class="author-stat-box">
+                <span class="author-stat-num">4 200+</span>
+                <span class="author-stat-label">участников в клубе</span>
+              </div>
+              <div class="author-stat-box">
+                <span class="author-stat-num">2 в неделю</span>
+                <span class="author-stat-label">закрытых разбора</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         2. ЧТО ВНУТРИ (АСИММЕТРИЧНЫЙ BENTO GRID)
+         ===================================== -->
+    <section class="section" id="inside">
+      <div class="container">
+        <div class="section-head reveal-head">
+          <span class="eyebrow">Формат участия</span>
+          <h2 class="section-title">Что внутри APEX CLUB</h2>
+          <p class="section-subtitle">
+            Только прикладные разборы и живое общение, которые напрямую помогают принимать точные решения с деньгами.
+          </p>
+        </div>
+
+        <div class="bento-inside">
+          <!-- Wide Card 1 (Spans 2 columns on desktop) -->
+          <article class="glass-card inside-card inside-wide reveal-inside">
+            <div class="inside-wide-layout">
+              <div>
+                <div class="inside-icon" aria-hidden="true" style="margin-bottom: 18px;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 3v18h18"/>
+                    <path d="M18 9l-5 5-4-4-3 3"/>
+                  </svg>
+                </div>
+                <h3 class="inside-title" style="margin-bottom: 12px;">Разборы реальных ниш и сделок</h3>
+                <p class="inside-text">
+                  Показываем внутреннюю экономику действующих компаний: от коммерческой недвижимости и маркетплейсов до небольших производств. Считаем маржу, скрытые расходы, налоги и реальный срок окупаемости до того, как вы вложите первый рубль.
+                </p>
+              </div>
+
+              <div class="inside-wide-metrics">
+                <div class="inside-metric-row">
+                  <span>Готовые таблицы Excel / Google</span>
+                  <strong>С финмоделью</strong>
+                </div>
+                <div class="inside-metric-row">
+                  <span>Проверка юристов и бухгалтеров</span>
+                  <strong>Без «розовых очков»</strong>
+                </div>
+                <div class="inside-metric-row">
+                  <span>Разбор неудачных кейсов</span>
+                  <strong>Где теряют деньги</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="glass-card inside-card reveal-inside">
+            <div class="inside-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </div>
+            <h3 class="inside-title">Закрытые прямые эфиры</h3>
+            <p class="inside-text">
+              Дважды в неделю созваниваемся с практиками — владельцами бизнеса, юристами и управляющими фондами. Можно подключиться голосом, разобрать свою ситуацию и получить честный ответ без оглядки на публику.
+            </p>
+            <div class="inside-note">Записи сохраняются в закрытом архиве</div>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="glass-card inside-card reveal-inside">
+            <div class="inside-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <h3 class="inside-title">Закрытый чат для связей и нетворкинга</h3>
+            <p class="inside-text">
+              Внутри общаются предприниматели, топ-менеджеры и частные инвесторы. Здесь находят надежных подрядчиков, партнеров в совместные проекты и проверяют идеи до запуска.
+            </p>
+            <div class="inside-note">Живые контакты без спама и рекламы</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         3. ПРИМЕР РАЗБОРА ВНУТРИ КАНАЛА
+         ===================================== -->
+    <section class="section sample-section" id="sample-post">
+      <div class="container">
+        <div class="sample-layout">
+          <div class="reveal-head">
+            <span class="eyebrow">Из закрытой ленты</span>
+            <h2 class="section-title">Пример разбора внутри канала</h2>
+            <p class="section-subtitle">
+              Никаких общих фраз про «успешный успех». Каждый пост — это конкретная ситуация, таблица цифр, риски и выводы, которые сразу можно применить у себя.
+            </p>
+          </div>
+
+          <div class="tg-post-card reveal-sample">
+            <div class="tg-post-header">
+              <div class="tg-channel-info">
+                <img
+                  class="tg-channel-avatar"
+                  src="https://images.unsplash.com/photo-1771062917322-f87f4ba2f22b?auto=format&fit=crop&w=200&q=85"
+                  alt="APEX CLUB"
+                  loading="lazy"
+                >
+                <div>
+                  <div class="tg-channel-name">
+                    <span>APEX CLUB</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2l2.9 2.6 3.8-.5 1 3.7 3.3 1.9-1.1 3.7 1.1 3.7-3.3 1.9-1 3.7-3.8-.5L12 22l-2.9-2.6-3.8.5-1-3.7L1 14.3 2.1 10.6 1 6.9 4.3 5l1-3.7 3.8.5L12 2zm-1.1 13.6l5.3-5.3-1.4-1.4-3.9 3.9-1.8-1.8-1.4 1.4 3.2 3.2z"/>
+                    </svg>
+                  </div>
+                  <div class="tg-post-date">18 декабря · Пост из закрытого канала</div>
+                </div>
+              </div>
+              <span class="tg-tag-pill">Разбор сделки</span>
+            </div>
+
+            <h3 class="tg-post-title">
+              Стрит-ритейл 74 м² на первом этаже нового ЖК: стоит ли заходить в декабре
+            </h3>
+
+            <div class="tg-numbers-box">
+              <div class="tg-num-item">
+                <span>Вход в объект</span>
+                <strong>14,8 млн ₽</strong>
+              </div>
+              <div class="tg-num-item">
+                <span>Аренда в месяц</span>
+                <strong>195 000 ₽</strong>
+              </div>
+              <div class="tg-num-item">
+                <span>Чистая доходность</span>
+                <strong>15,8% годовых</strong>
+              </div>
+            </div>
+
+            <p class="tg-post-body">
+              Посчитали реальную экономику помещения под федеральную сеть и кофейню. На бумаге брокер обещал 18%, но забыл про налог на имущество и простой первые 2 месяца на ремонт. Скорректировали цену на 900 тыс. ₽ на торгах и переложили эксплуатацию на арендатора.
+            </p>
+
+            <div class="tg-post-file">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span>Финмодель_ЖК_СтритРитейл.xlsx · 248 КБ</span>
+            </div>
+
+            <div class="tg-post-footer">
+              <div class="tg-reactions">
+                <button type="button" class="tg-react-btn active" data-count="184">🔥 <span>184</span></button>
+                <button type="button" class="tg-react-btn" data-count="96">👍 <span>96</span></button>
+                <button type="button" class="tg-react-btn" data-count="47">⚡ <span>47</span></button>
+              </div>
+              <div class="tg-meta-right">
+                <span>👁 3.4K</span>
+                <span>19:40</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         4. ЖИВЫЕ ОТЗЫВЫ УЧАСТНИКОВ (БЕЗ КАВЫЧЕК «)
+         ===================================== -->
+    <section class="section reviews-section" id="reviews">
+      <div class="container">
+        <div class="section-head reveal-head">
+          <span class="eyebrow">Опыт резидентов</span>
+          <h2 class="section-title">Отзывы участников</h2>
+          <p class="section-subtitle">
+            Люди, которые уже применяют разборы и связи из клуба в своих проектах и капитале.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <!-- Review 1 -->
+          <article class="glass-card review-card reveal-review">
+            <p class="review-text">
+              Заходил ради разборов по коммерческой недвижимости, а в итоге через чат нашел партнера под расширение своей сети. Один закрытый эфир по налоговой оптимизации сэкономил мне больше 400 тысяч за квартал — участие отбилось на годы вперед.
+            </p>
+            <div class="review-author">
+              <img
+                class="review-avatar"
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=85"
+                alt="Дмитрий Соколов"
+                loading="lazy"
+              >
+              <div>
+                <div class="review-name">Дмитрий Соколов</div>
+                <div class="review-role">Владелец сети автосервисов, Москва</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Review 2 -->
+          <article class="glass-card review-card reveal-review">
+            <p class="review-text">
+              Нравится, что здесь не продают красивую картинку. Когда Артем прямо показывает, где потерял деньги на ошибке с контрагентом — это работает лучше любых учебников. В феврале пересобрали финмодель по его шаблону и сразу увидели, куда утекала маржа.
+            </p>
+            <div class="review-author">
+              <img
+                class="review-avatar"
+                src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=85"
+                alt="Елена Крылова"
+                loading="lazy"
+              >
+              <div>
+                <div class="review-name">Елена Крылова</div>
+                <div class="review-role">Операционный директор, e-commerce</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Review 3 -->
+          <article class="glass-card review-card reveal-review">
+            <p class="review-text">
+              Главный плюс канала — нормальное, взрослое окружение без понтов. За полгода в закрытом чате закрыл два крупных контракта по личным рекомендациям и собрал понятный портфель из облигаций и фондов под 21% годовых.
+            </p>
+            <div class="review-author">
+              <img
+                class="review-avatar"
+                src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=300&q=85"
+                alt="Игорь Мельников"
+                loading="lazy"
+              >
+              <div>
+                <div class="review-name">Игорь Мельников</div>
+                <div class="review-role">Основатель IT-агентства, Санкт-Петербург</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         5. ФИНАЛЬНЫЙ БЛОК (КОМУ ПОДОЙДЕТ + CTA)
+         ===================================== -->
+    <section class="section" id="join">
+      <div class="container">
+        <div class="final-grid">
+          <!-- Who is it for -->
+          <div class="glass-card reveal-final">
+            <span class="eyebrow">Перед вступлением</span>
+            <h2 class="section-title" style="font-size: clamp(1.5rem, 2.7vw, 2.25rem);">
+              Кому подойдет клуб
+            </h2>
+            <p class="section-subtitle">
+              Мы не берем тех, кто ищет волшебную кнопку. Сообщество работает для людей, которые уже действуют и хотят делать это точнее.
+            </p>
+
+            <ul class="fit-list">
+              <li class="fit-item">
+                <span class="fit-bullet" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                </span>
+                <p>
+                  <strong>Предпринимателям</strong>, которые хотят расти в прибыли, перенимать чужие проверенные решения и не набивать дорогие шишки в одиночку.
+                </p>
+              </li>
+
+              <li class="fit-item">
+                <span class="fit-bullet" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                </span>
+                <p>
+                  <strong>Частным инвесторам</strong>, кому надоели рекламные прогнозы и нужны трезвые разборы сделок с понятными цифрами и рисками.
+                </p>
+              </li>
+
+              <li class="fit-item">
+                <span class="fit-bullet" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                </span>
+                <p>
+                  <strong>Руководителям и сильным специалистам</strong>, которые формируют собственный капитал, запускают первые проекты и ищут окружение своего уровня.
+                </p>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Direct Telegram CTA -->
+          <div class="glass-card cta-panel reveal-final">
+            <div>
+              <span class="eyebrow">Доступ открыт</span>
+              <h3 class="cta-panel-title">Присоединяйтесь к APEX CLUB сегодня</h3>
+              <p class="cta-panel-text">
+                Сразу после перехода в Telegram вы увидите актуальную стоимость участия, расписание ближайших эфиров и получите доступ ко всем прошлым разборам ниш.
+              </p>
+
+              <div class="cta-perks">
+                <span class="cta-perk">Архив разборов сразу</span>
+                <span class="cta-perk">Доступ в закрытый чат</span>
+                <span class="cta-perk">Отмена в любой момент</span>
+              </div>
+            </div>
+
+            <a href="https://t.me/apexclub_private" target="_blank" rel="noopener noreferrer" class="btn-gold btn-gold-full">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.944 4.186a1.5 1.5 0 0 0-1.6-.22L2.885 11.49a1.45 1.45 0 0 0 .083 2.716l4.41 1.493 1.745 5.394a1.1 1.1 0 0 0 1.883.412l2.495-2.665 4.464 3.285a1.5 1.5 0 0 0 2.368-.91l2.587-15.937a1.5 1.5 0 0 0-.976-1.692zM9.71 15.172l-.55 3.633-1.26-3.896 9.81-6.562-8 6.825z"/>
+              </svg>
+              <span>Перейти в Telegram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3l8 16H4L12 3z"/>
+          </svg>
+        </div>
+        <span class="brand-title">APEX CLUB</span>
+      </div>
+      <p class="footer-note">© 2027 APEX CLUB. Закрытое сообщество по бизнесу и инвестициям.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* =========================================
+         1. HEADER SCROLL STATE
+         ========================================= */
+      const header = document.getElementById('site-header');
+      const syncHeader = () => {
+        if (window.scrollY > 32) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      };
+      window.addEventListener('scroll', syncHeader, { passive: true });
+      syncHeader();
+
+      /* =========================================
+         2. TELEGRAM SAMPLE POST REACTIONS
+         ========================================= */
+      document.querySelectorAll('.tg-react-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const span = btn.querySelector('span');
+          const base = Number(btn.dataset.count || 0);
+          const isNowActive = btn.classList.toggle('active');
+          span.textContent = isNowActive ? base + 1 : base;
+        });
+      });
+
+      /* =========================================
+         3. THREE.JS GOLDEN 3D CONSTELLATION
+         ========================================= */
+      function initGoldConstellation() {
+        if (typeof THREE === 'undefined') return;
+        const canvas = document.getElementById('constellation-canvas');
+        const hero = document.getElementById('hero-section');
+        if (!canvas || !hero) return;
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance'
+        });
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        renderer.setPixelRatio(dpr);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+        camera.position.z = 22;
+
+        const updateSize = () => {
+          const w = hero.clientWidth;
+          const h = hero.clientHeight;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / Math.max(h, 1);
+          camera.updateProjectionMatrix();
+        };
+        updateSize();
+        window.addEventListener('resize', updateSize);
+
+        const isMobile = window.innerWidth < 768;
+        const nodeCount = isMobile ? 42 : 76;
+        const maxDist = isMobile ? 5.6 : 5.4;
+        const spreadX = isMobile ? 16 : 28;
+        const spreadY = isMobile ? 14 : 16;
+        const spreadZ = 9;
+
+        const nodes = [];
+        const pointPositions = new Float32Array(nodeCount * 3);
+
+        for (let i = 0; i < nodeCount; i++) {
+          const x = (Math.random() - 0.5) * spreadX;
+          const y = (Math.random() - 0.5) * spreadY;
+          const z = (Math.random() - 0.5) * spreadZ;
+
+          nodes.push({
+            x, y, z,
+            vx: (Math.random() - 0.5) * 0.012,
+            vy: (Math.random() - 0.5) * 0.012,
+            vz: (Math.random() - 0.5) * 0.008
+          });
+
+          pointPositions[i * 3] = x;
+          pointPositions[i * 3 + 1] = y;
+          pointPositions[i * 3 + 2] = z;
+        }
+
+        const spriteCanvas = document.createElement('canvas');
+        spriteCanvas.width = 64;
+        spriteCanvas.height = 64;
+        const ctx = spriteCanvas.getContext('2d');
+        const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, 'rgba(255, 242, 185, 1)');
+        grad.addColorStop(0.28, 'rgba(212, 175, 55, 0.92)');
+        grad.addColorStop(0.65, 'rgba(212, 175, 55, 0.22)');
+        grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 64, 64);
+
+        const pointTexture = new THREE.CanvasTexture(spriteCanvas);
+
+        const pointGeo = new THREE.BufferGeometry();
+        const pointAttr = new THREE.BufferAttribute(pointPositions, 3);
+        pointAttr.setUsage(THREE.DynamicDrawUsage);
+        pointGeo.setAttribute('position', pointAttr);
+
+        const pointMat = new THREE.PointsMaterial({
+          map: pointTexture,
+          size: isMobile ? 0.58 : 0.52,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const pointsMesh = new THREE.Points(pointGeo, pointMat);
+        scene.add(pointsMesh);
+
+        const maxSegments = (nodeCount * (nodeCount - 1)) / 2;
+        const linePositions = new Float32Array(maxSegments * 6);
+        const lineColors = new Float32Array(maxSegments * 6);
+
+        const lineGeo = new THREE.BufferGeometry();
+        const linePosAttr = new THREE.BufferAttribute(linePositions, 3);
+        const lineColAttr = new THREE.BufferAttribute(lineColors, 3);
+        linePosAttr.setUsage(THREE.DynamicDrawUsage);
+        lineColAttr.setUsage(THREE.DynamicDrawUsage);
+
+        lineGeo.setAttribute('position', linePosAttr);
+        lineGeo.setAttribute('color', lineColAttr);
+        lineGeo.setDrawRange(0, 0);
+
+        const lineMat = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const linesMesh = new THREE.LineSegments(lineGeo, lineMat);
+        scene.add(linesMesh);
+
+        const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false };
+
+        const setPointerFromClient = (cx, cy) => {
+          const rect = hero.getBoundingClientRect();
+          pointer.tx = ((cx - rect.left) / rect.width) * 2 - 1;
+          pointer.ty = -(((cy - rect.top) / rect.height) * 2 - 1);
+          pointer.active = true;
+        };
+
+        window.addEventListener('mousemove', (e) => {
+          if (window.scrollY < hero.offsetHeight) {
+            setPointerFromClient(e.clientX, e.clientY);
+          }
+        }, { passive: true });
+
+        hero.addEventListener('touchstart', (e) => {
+          if (e.touches[0]) setPointerFromClient(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        hero.addEventListener('touchmove', (e) => {
+          if (e.touches[0]) setPointerFromClient(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        hero.addEventListener('touchend', () => {
+          pointer.active = false;
+        }, { passive: true });
+
+        const halfX = spreadX * 0.5;
+        const halfY = spreadY * 0.5;
+        const halfZ = spreadZ * 0.5;
+        const maxDistSq = maxDist * maxDist;
+
+        const goldR = 0.88;
+        const goldG = 0.73;
+        const goldB = 0.25;
+
+        const animate = () => {
+          requestAnimationFrame(animate);
+
+          pointer.x += (pointer.tx - pointer.x) * 0.06;
+          pointer.y += (pointer.ty - pointer.y) * 0.06;
+
+          const worldPointerX = pointer.x * (spreadX * 0.42);
+          const worldPointerY = pointer.y * (spreadY * 0.42);
+
+          for (let i = 0; i < nodeCount; i++) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+            n.z += n.vz;
+
+            if (n.x > halfX || n.x < -halfX) n.vx *= -1;
+            if (n.y > halfY || n.y < -halfY) n.vy *= -1;
+            if (n.z > halfZ || n.z < -halfZ) n.vz *= -1;
+
+            if (pointer.active) {
+              const dx = n.x - worldPointerX;
+              const dy = n.y - worldPointerY;
+              const distSq = dx * dx + dy * dy;
+              if (distSq < 18 && distSq > 0.01) {
+                const force = (1 - distSq / 18) * 0.035;
+                const inv = 1 / Math.sqrt(distSq);
+                n.x += dx * inv * force;
+                n.y += dy * inv * force;
+              }
+            }
+
+            pointPositions[i * 3] = n.x;
+            pointPositions[i * 3 + 1] = n.y;
+            pointPositions[i * 3 + 2] = n.z;
+          }
+          pointAttr.needsUpdate = true;
+
+          let vertexIndex = 0;
+          for (let i = 0; i < nodeCount; i++) {
+            const a = nodes[i];
+            for (let j = i + 1; j < nodeCount; j++) {
+              const b = nodes[j];
+              const dx = a.x - b.x;
+              const dy = a.y - b.y;
+              const dz = a.z - b.z;
+              const dSq = dx * dx + dy * dy + dz * dz;
+
+              if (dSq < maxDistSq) {
+                const strength = 1 - Math.sqrt(dSq) / maxDist;
+                const cR = goldR * strength;
+                const cG = goldG * strength;
+                const cB = goldB * strength;
+
+                const offset = vertexIndex * 3;
+                linePositions[offset] = a.x;
+                linePositions[offset + 1] = a.y;
+                linePositions[offset + 2] = a.z;
+                linePositions[offset + 3] = b.x;
+                linePositions[offset + 4] = b.y;
+                linePositions[offset + 5] = b.z;
+
+                lineColors[offset] = cR;
+                lineColors[offset + 1] = cG;
+                lineColors[offset + 2] = cB;
+                lineColors[offset + 3] = cR;
+                lineColors[offset + 4] = cG;
+                lineColors[offset + 5] = cB;
+
+                vertexIndex += 2;
+              }
+            }
+          }
+
+          lineGeo.setDrawRange(0, vertexIndex);
+          linePosAttr.needsUpdate = true;
+          lineColAttr.needsUpdate = true;
+
+          camera.position.x += (pointer.x * 1.3 - camera.position.x) * 0.04;
+          camera.position.y += (pointer.y * 0.9 - camera.position.y) * 0.04;
+          camera.lookAt(0, 0, 0);
+
+          renderer.render(scene, camera);
+        };
+
+        animate();
+      }
+      initGoldConstellation();
+
+      /* =========================================
+         4. GSAP SCROLL & ENTRANCE ANIMATIONS
+         ========================================= */
+      function initGsapAnimations() {
+        if (typeof gsap === 'undefined') return;
+        if (typeof ScrollTrigger !== 'undefined') {
+          gsap.registerPlugin(ScrollTrigger);
+        }
+
+        gsap.from('.hero-anim', {
+          y: 34,
+          opacity: 0,
+          duration: 0.95,
+          stagger: 0.11,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity'
+        });
+
+        if (typeof ScrollTrigger !== 'undefined') {
+          gsap.utils.toArray('.reveal-head').forEach((el) => {
+            gsap.from(el, {
+              y: 26,
+              opacity: 0,
+              duration: 0.85,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+            });
+          });
+
+          gsap.from('.reveal-inside', {
+            y: 36,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#inside .bento-inside', start: 'top 84%', once: true }
+          });
+
+          gsap.from('.reveal-sample', {
+            y: 36,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#sample-post', start: 'top 84%', once: true }
+          });
+
+          gsap.from('.reveal-review', {
+            y: 36,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#reviews .grid-3', start: 'top 84%', once: true }
+          });
+
+          gsap.from('.reveal-final', {
+            y: 36,
+            opacity: 0,
+            duration: 0.9,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#join .final-grid', start: 'top 84%', once: true }
+          });
+        }
+      }
+      initGsapAnimations();
+    });
+  </script>
+</body>
+</html>
